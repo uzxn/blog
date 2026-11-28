@@ -14,21 +14,22 @@ tags:
 
 ## 基础算法
 
-## 数据结构
+### 二分
 
-## 排序
+![image](./binary_search.png)
 
-## 数学
+### 浮点数二分
 
-## 字符串
+使用常规的 `while (l + eps < r)` 可能会造成死循环，此时可采取如下的写法
 
-## 图论
+```cpp
+for (int i = 1; i <= 1000; i++) {
+    mid = (l + r) / 2.0;
+    check(mid) ? l = mid : r = mid;
+}
+```
 
-## 其他
-
-## 附录
-
-
+手动设定二分次数，不会出现死循环，最终答案区间长度缩小到原来的 $2^{-1000}$。
 
 ### 数列离散化
 
@@ -37,6 +38,16 @@ tags:
 ```cpp
 --8<-- "oi-note/discretize.cpp"
 ```
+
+### 生成随机数
+
+生成 $[n,m]$ 内的随机整数。
+
+```cpp
+--8<-- "oi-note/random.cpp"
+```
+
+## 数据结构
 
 ### ST 表
 
@@ -100,6 +111,68 @@ deque:
 --8<-- "oi-note/monotonic-queue.cpp"
 ```
 
+### 堆 / 优先队列 / priority_queue
+
+`priority_queue` 默认是**大根堆**（堆顶为最大元素）。
+
+**小根堆**请使用 greater：`priority_queue<ll, vector<ll>, greater<ll>> q;`
+
+或重新定义比较函数：
+
+```cpp
+--8<-- "oi-note/priority-queue-compare.cpp"
+```
+
+- `empty()`：检查队列是否为空。
+- `size()`：返回队列中的元素数量。
+- `top()`：返回队列顶部的元素（不删除它）。
+- `push()`：向队列添加一个元素。
+- `pop()`：移除队列顶部的元素。
+
+### 并查集
+
+初始化时把 `fa[i]` 设为 `i`，表示每个元素自身构成单元集合。
+
+`tot` 表示当前的集合个数。每当 `merge()` 两个不同集合的元素时，`tot` 减一。当 `tot` 为 1 时，所有元素连通。
+
+`getf()` 使用路径压缩。
+
+`merge()` 注意先求 `fx` 和 `fy`，再把 `fx` 挂到 `fy` 的名下。
+
+可用于 [Kruskal 算法求最小生成树](#_24)。
+
+```cpp
+--8<-- "oi-note/dsu.cpp"
+```
+
+### 树状数组
+
+数组起始下标必须是 1，否则对于下标 0，0 ± lowbit(0) 都是 0，会造成死循环。
+
+`add()` 的循环条件是 `i <= n`，这里 `n` 是序列中数的个数。
+
+`get()` 的循环条件是 `i > 0`，原因见上。
+
+可用于 [区间内不超过 k 的元素个数 / 离线二维数点](#k)。
+
+```cpp
+--8<-- "oi-note/fenwick.cpp"
+```
+
+### 离线二维数点 / 区间内不超过 k 的元素个数
+
+给定数列 $\{a_n\}$，求 $a_l \sim a_r$ 中不超过 $k$ 的数有多少个，仅询问无修改。
+
+对于所有询问，按照 $k$ 从小到大排序。从小到大地加入数列中的项，达到某个 $k$ 时就统计对应的 $a_l \sim a_r$ 中已经加入了多少个数。
+
+加入数列中的某一项，就在以该项为下标处加 1；统计已经加了多少个数，就是区间求和。使用树状数组。
+
+```cpp
+--8<-- "oi-note/offline-2d-count.cpp"
+```
+
+## 排序
+
 ### 归并排序
 
 `begin >= end` 表示空区间（无效区间）。
@@ -152,111 +225,15 @@ deque:
 --8<-- "oi-note/rolling-tournament-sort.cpp"
 ```
 
-### 矩阵
+## 数学
+
+### 快速幂
+
+求 $a^b \bmod p$。
 
 ```cpp
---8<-- "oi-note/matrix.cpp"
+--8<-- "oi-note/qpow.cpp"
 ```
-
-### 二分
-
-![image](./binary_search.png)
-
-### Miller-Rabin 素性测试
-
-```cpp
---8<-- "oi-note/miller-rabin.cpp"
-```
-
-### 字符串双模哈希
-
-[P11276 第一首歌](https://www.luogu.com.cn/problem/P11276)
-
-- 第一组：Base $137$，Mod $10^9+7$
-- 第二组：Base $139$，Mod $10^9+9$
-
-```cpp
---8<-- "oi-note/string-hash.cpp"
-```
-
-### 浮点数二分
-
-使用常规的 `while (l + eps < r)` 可能会造成死循环，此时可采取如下的写法
-
-```cpp
-for (int i = 1; i <= 1000; i++) {
-    mid = (l + r) / 2.0;
-    check(mid) ? l = mid : r = mid;
-}
-```
-
-手动设定二分次数，不会出现死循环，最终答案区间长度缩小到原来的 $\frac{1}{2^{1000}}$。
-
-### 生成随机数
-
-生成 $[n,m]$ 内的随机整数。
-
-```cpp
---8<-- "oi-note/random.cpp"
-```
-
-### LCA
-
-```cpp
---8<-- "oi-note/lca.cpp"
-```
-
-### 欧拉路径
-
-- 欧拉回路：通过图中每条边恰好一次的回路。
-
-- 欧拉通路：通过图中每条边恰好一次的通路。
-
-- 欧拉图：具有欧拉回路的图。
-
-- 半欧拉图：具有欧拉通路但不具有欧拉回路的图。
-
-无向图是欧拉图当且仅当：非零度顶点是连通的；顶点的度数都是偶数。
-
-无向图是半欧拉图当且仅当：非零度顶点是连通的；恰有 2 个奇度顶点。
-
-有向图是欧拉图当且仅当：非零度顶点是强连通的；每个顶点的入度和出度相等。
-
-有向图是半欧拉图当且仅当：非零度顶点是弱连通的；恰有一个顶点的出度与入度之差为 1；恰有一个顶点的入度与出度之差为 1；其他顶点的入度和出度相等。
-
-```cpp
---8<-- "oi-note/euler-path.cpp"
-```
-
-### 判断二分图
-
-```cpp
---8<-- "oi-note/bipartite-check.cpp"
-```
-
-### 二分图最大匹配
-
-```cpp
---8<-- "oi-note/bipartite-matching.cpp"
-```
-
-### priority_queue
-
-priority_queue 默认是**大根堆**（堆顶为最大元素）。
-
-**小根堆**请使用 greater：`priority_queue<ll, vector<ll>, greater<ll>> q;`
-
-或重新定义比较函数：
-
-```cpp
---8<-- "oi-note/priority-queue-compare.cpp"
-```
-
-- `empty()`：检查队列是否为空。
-- `size()`：返回队列中的元素数量。
-- `top()`：返回队列顶部的元素（不删除它）。
-- `push()`：向队列添加一个元素。
-- `pop()`：移除队列顶部的元素。
 
 ### 取模和逆元
 
@@ -271,17 +248,25 @@ priority_queue 默认是**大根堆**（堆顶为最大元素）。
 
 求 $x$ 在模 $p$ 意义下的逆元，以下的等式均为模 $p$ 意义：
 
-1. 做带余除法：设 $p=kx+r$ $(r<x)$，其中 $k=\lfloor\frac{p}{x}\rfloor$，$r=p\bmod x$，显然有 $p>k$
-   
-   则 $kx+r = 0$
-
+1. 做带余除法：设 $p=kx+r$ $(r<x)$，其中 $k=\lfloor\frac{p}{x}\rfloor$，$r=p\bmod x$，显然有 $p>k$，则 $kx+r = 0$
 2. 反解 $x$，得 $x = -rk^{-1}$
-
 3. 两边取倒数，得 $x^{-1} = -kr^{-1}$
 
 注意 $-k$ 为负数，不能直接乘，我们用 $p-k$ 替换 $k$。得到 $x$ 的逆元：$(p-k)r^{-1}$，其中 $k=\lfloor\frac{p}{x}\rfloor$，$r=p\bmod x$。
 
 因为 $r<x$，所以在从小到大递推 $x^{-1}$ 的时候，可以直接使用 $r^{-1}$。补一个 $1^{-1} = 1$
+
+### Miller-Rabin 素性测试
+
+```cpp
+--8<-- "oi-note/miller-rabin.cpp"
+```
+
+### 矩阵
+
+```cpp
+--8<-- "oi-note/matrix.cpp"
+```
 
 ### 快速斐波那契
 
@@ -291,20 +276,44 @@ priority_queue 默认是**大根堆**（堆顶为最大元素）。
 --8<-- "oi-note/fast-fibonacci.cpp"
 ```
 
-### 并查集
+## 字符串
 
-初始化时把 `fa[i]` 设为 `i`，表示每个元素自身构成单元集合。
+### 字符串双模哈希
 
-`tot` 表示当前的集合个数。每当 `merge()` 两个不同集合的元素时，`tot` 减一。当 `tot` 为 1 时，所有元素连通。
+[P11276 第一首歌](https://www.luogu.com.cn/problem/P11276)
 
-`getf()` 使用路径压缩。
-
-`merge()` 注意先求 `fx` 和 `fy`，再把 `fx` 挂到 `fy` 的名下。
-
-可用于 [Kruskal 算法求最小生成树](#最小生成树)。
+- 第一组：Base $137$，Mod $10^9+7$
+- 第二组：Base $139$，Mod $10^9+9$
 
 ```cpp
---8<-- "oi-note/dsu.cpp"
+--8<-- "oi-note/string-hash.cpp"
+```
+
+## 图论
+
+### 最近公共祖先 / LCA
+
+```cpp
+--8<-- "oi-note/lca.cpp"
+```
+
+### 欧拉路径
+
+- 欧拉回路：通过图中每条边恰好一次的回路。
+- 欧拉通路：通过图中每条边恰好一次的通路。
+- 欧拉图：具有欧拉回路的图。
+- 半欧拉图：具有欧拉通路但不具有欧拉回路的图。
+
+无向图是欧拉图当且仅当：非零度顶点是连通的；顶点的度数都是偶数。
+
+无向图是半欧拉图当且仅当：非零度顶点是连通的；恰有 2 个奇度顶点。
+
+有向图是欧拉图当且仅当：非零度顶点是强连通的；每个顶点的入度和出度相等。
+
+有向图是半欧拉图当且仅当：非零度顶点是弱连通的；恰有一个顶点的出度与入度之差为 1；恰有一个顶点的入度与出度之差为 1；其他顶点的入度和出度相等。
+
+```cpp
+--8<-- "oi-note/euler-path.cpp"
 ```
 
 ### 最小生成树
@@ -315,14 +324,6 @@ priority_queue 默认是**大根堆**（堆顶为最大元素）。
 
 ```cpp
 --8<-- "oi-note/mst-kruskal.cpp"
-```
-
-### 快速幂
-
-求 $a^b \bmod p$。
-
-```cpp
---8<-- "oi-note/qpow.cpp"
 ```
 
 ### 单源最短路径 / Dijkstra
@@ -347,41 +348,61 @@ $x \rightarrow y$ 表示 $x$ **先于** $y$ 被输出。
 --8<-- "oi-note/topological-sort.cpp"
 ```
 
-### 树状数组
-
-数组起始下标必须是 1，否则对于下标 0，0 ± lowbit(0) 都是 0，会造成死循环。
-
-`add()` 的循环条件是 `i <= n`，这里 `n` 是序列中数的个数。
-
-`get()` 的循环条件是 `i > 0`，原因见上。
-
-可用于 [区间内不超过 k 的元素个数 / 离线二维数点](#区间内不超过-k-的元素个数--离线二维数点)。
+### 判断二分图
 
 ```cpp
---8<-- "oi-note/fenwick.cpp"
+--8<-- "oi-note/bipartite-check.cpp"
 ```
 
-### 离线二维数点 / 区间内不超过 k 的元素个数
-
-给定数列 $\{a_n\}$，求 $a_l \sim a_r$ 中不超过 $k$ 的数有多少个，仅询问无修改。
-
-对于所有询问，按照 $k$ 从小到大排序。从小到大地加入数列中的项，达到某个 $k$ 时就统计对应的 $a_l \sim a_r$ 中已经加入了多少个数。
-
-加入数列中的某一项，就在以该项为下标处加 1；统计已经加了多少个数，就是区间求和。使用树状数组。
+### 二分图最大匹配
 
 ```cpp
---8<-- "oi-note/offline-2d-count.cpp"
+--8<-- "oi-note/bipartite-matching.cpp"
 ```
+
+## 其他
+
+### 普通快读
+
+```cpp
+--8<-- "oi-note/fast-read-1.cpp"
+```
+
+```cpp
+--8<-- "oi-note/fast-read-2.cpp"
+```
+
+### 内存映射快读
+
+```cpp
+--8<-- "oi-note/fast-read-mmap.cpp"
+```
+
+### 高精度
+
+```cpp
+--8<-- "oi-note/bigint.cpp"
+```
+
+### 手写 48 位高精度
+
+最高十进制 48 位，即最大可存储 $10^{48}-1$。
+
+```cpp
+--8<-- "oi-note/bigint-48.cpp"
+```
+
+## 附录
 
 ### 取整函数
 
 ```cpp
-double floor(double num); // 向下取整
-double  ceil(double num); // 向上取整
-double round(double num); // 四舍五入
+double floor(double num);  // 向下取整
+double  ceil(double num);  // 向上取整
+double round(double num);  // 四舍五入
 ```
 
-### 类型大全
+### 基础类型取值范围
 
 ```cpp
          short min = -32768
@@ -406,36 +427,6 @@ unsigned long long max =  18446744073709551615
   signed char min = -128
   signed char max =  127
 unsigned char max =  255
-```
-
-### 手写 48 位高精度
-
-最高十进制 48 位，即最大可存储 $10^{48}-1$。
-
-```cpp
---8<-- "oi-note/bigint-48.cpp"
-```
-
-### 普通快读
-
-```cpp
---8<-- "oi-note/fast-read-1.cpp"
-```
-
-```cpp
---8<-- "oi-note/fast-read-2.cpp"
-```
-
-### 内存映射快读
-
-```cpp
---8<-- "oi-note/fast-read-mmap.cpp"
-```
-
-### 高精度
-
-```cpp
---8<-- "oi-note/bigint.cpp"
 ```
 
 <div id="end"></div>
