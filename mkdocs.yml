@@ -111,6 +111,9 @@ markdown_extensions:
       anchor_linenums: true
       line_spans: __span
       pygments_lang_class: true
+  - pymdownx.snippets:
+      base_path: snippets # 代码块源文件根目录（相对于 mkdocs.yml）
+      check_paths: true # 引用的源文件不存在时直接报错
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -130,6 +133,12 @@ nav:
       - blog/index.md
   - 标签: tags.md
   - 关于: about.md
+
+# ============================================================
+#  监听目录（mkdocs serve 热重载；snippets 不在 docs 内需单独声明）
+# ============================================================
+watch:
+  - snippets
 
 # ============================================================
 #  资源与附加配置
