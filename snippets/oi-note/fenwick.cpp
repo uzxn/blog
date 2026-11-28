@@ -18,4 +18,6 @@ struct BIT {
         for (; i > 0; i -= lowbit(i)) sum += data[i];
         return sum;
     }
+
+    ll get(ll l, ll r) { return get(r) - get(l - 1); }
 };

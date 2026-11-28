@@ -12,7 +12,33 @@ tags:
 
 <!-- more -->
 
-## ST 表
+## 基础算法
+
+## 数据结构
+
+## 排序
+
+## 数学
+
+## 字符串
+
+## 图论
+
+## 其他
+
+## 附录
+
+
+
+### 数列离散化
+
+使用 `set`，两个数组 `id2v`、`v2id` 分别表示从 **离散化的 ID 到原值** 和从 **原值到离散化的 ID** 的映射。
+
+```cpp
+--8<-- "oi-note/discretize.cpp"
+```
+
+### ST 表
 
 `data[k][i]` 表示以 $a_i$ 为左端点、长度为 $2^k$ 的一段区间信息，右端点是 $a_{i+2^k-1}$。其中 $k\ge 0$，$i\ge 1$。
 
@@ -32,7 +58,49 @@ for (int k = 0; k <= K; k++)
 --8<-- "oi-note/st-table.cpp"
 ```
 
-## 归并排序
+### Trie / 字典树 / 前缀树
+
+`insert()` 的实现有两种：第一种是仅在末尾节点 `val++`，用于统计单个字符串的出现次数；第二种是途中所有节点 `val++`，此时可以方便的查询某个前缀出现的次数。
+
+此处的实现为 **第二种**。
+
+```cpp
+--8<-- "oi-note/trie.cpp"
+```
+
+### 单调栈 / 后出现的较大元素
+
+使用 `deque` 便于理解，注意栈中存的是 **数组下标**。
+
+```
+deque:
+    front ... ... back
+```
+
+求后出现的较大元素时，栈中从 `front` 到 `back` **单调递减**。队尾被淘汰的元素的答案就是新加入的元素。
+
+```cpp
+--8<-- "oi-note/monotonic-stack.cpp"
+```
+
+### 单调队列 / 滑动窗口 RMQ
+
+使用 `deque`，注意队列中存的是 **数组下标**。
+
+```
+deque:
+    front ... ... back
+```
+
+求最小值时，队列中从 `front` 到 `back` **单调递增**；求最大值时，队列中从 `front` 到 `back` **单调递减**。
+
+先淘汰队尾元素，然后新元素入队，最后淘汰队首不在窗口内的元素。
+
+```cpp
+--8<-- "oi-note/monotonic-queue.cpp"
+```
+
+### 归并排序
 
 `begin >= end` 表示空区间（无效区间）。
 
@@ -44,7 +112,7 @@ for (int k = 0; k <= K; k++)
 --8<-- "oi-note/merge-sort.cpp"
 ```
 
-## 快速排序
+### 快速排序
 
 `begin >= end` 表示空区间（无效区间）。
 
@@ -60,7 +128,7 @@ for (int k = 0; k <= K; k++)
 --8<-- "oi-note/quick-sort.cpp"
 ```
 
-## 基数排序
+### 基数排序
 
 低位优先（LSD），先按照低 16 位排序，再按照高 16 位排序。
 
@@ -78,29 +146,29 @@ for (int k = 0; k <= K; k++)
 --8<-- "oi-note/radix-sort.cpp"
 ```
 
-## 滚动锦标赛排序
+### 滚动锦标赛排序
 
 ```cpp
 --8<-- "oi-note/rolling-tournament-sort.cpp"
 ```
 
-## 矩阵
+### 矩阵
 
 ```cpp
 --8<-- "oi-note/matrix.cpp"
 ```
 
-## 二分
+### 二分
 
 ![image](./binary_search.png)
 
-## Miller-Rabin 素性测试
+### Miller-Rabin 素性测试
 
 ```cpp
 --8<-- "oi-note/miller-rabin.cpp"
 ```
 
-## 字符串双模哈希
+### 字符串双模哈希
 
 [P11276 第一首歌](https://www.luogu.com.cn/problem/P11276)
 
@@ -111,7 +179,7 @@ for (int k = 0; k <= K; k++)
 --8<-- "oi-note/string-hash.cpp"
 ```
 
-## 浮点数二分
+### 浮点数二分
 
 使用常规的 `while (l + eps < r)` 可能会造成死循环，此时可采取如下的写法
 
@@ -124,7 +192,7 @@ for (int i = 1; i <= 1000; i++) {
 
 手动设定二分次数，不会出现死循环，最终答案区间长度缩小到原来的 $\frac{1}{2^{1000}}$。
 
-## 生成随机数
+### 生成随机数
 
 生成 $[n,m]$ 内的随机整数。
 
@@ -132,13 +200,13 @@ for (int i = 1; i <= 1000; i++) {
 --8<-- "oi-note/random.cpp"
 ```
 
-## LCA
+### LCA
 
 ```cpp
 --8<-- "oi-note/lca.cpp"
 ```
 
-## 欧拉路径
+### 欧拉路径
 
 - 欧拉回路：通过图中每条边恰好一次的回路。
 
@@ -160,19 +228,19 @@ for (int i = 1; i <= 1000; i++) {
 --8<-- "oi-note/euler-path.cpp"
 ```
 
-## 判断二分图
+### 判断二分图
 
 ```cpp
 --8<-- "oi-note/bipartite-check.cpp"
 ```
 
-## 二分图最大匹配
+### 二分图最大匹配
 
 ```cpp
 --8<-- "oi-note/bipartite-matching.cpp"
 ```
 
-## priority_queue
+### priority_queue
 
 priority_queue 默认是**大根堆**（堆顶为最大元素）。
 
@@ -190,9 +258,9 @@ priority_queue 默认是**大根堆**（堆顶为最大元素）。
 - `push()`：向队列添加一个元素。
 - `pop()`：移除队列顶部的元素。
 
-## 取模和逆元
+### 取模和逆元
 
-当 $p$ 为质数时，$\text{inv}(b) = b^{p-2} \bmod p$。
+当 $p$ 为质数时，$b^{-1} = b^{p-2} \bmod p$。
 
 ```cpp
 (a + b) % mod = ((a % mod) + (b % mod)) % mod
@@ -201,7 +269,21 @@ priority_queue 默认是**大根堆**（堆顶为最大元素）。
 (a / b) % mod = ((a % mod) * (inv(b) % mod)) % mod
 ```
 
-## 快速斐波那契
+求 $x$ 在模 $p$ 意义下的逆元，以下的等式均为模 $p$ 意义：
+
+1. 做带余除法：设 $p=kx+r$ $(r<x)$，其中 $k=\lfloor\frac{p}{x}\rfloor$，$r=p\bmod x$，显然有 $p>k$
+   
+   则 $kx+r = 0$
+
+2. 反解 $x$，得 $x = -rk^{-1}$
+
+3. 两边取倒数，得 $x^{-1} = -kr^{-1}$
+
+注意 $-k$ 为负数，不能直接乘，我们用 $p-k$ 替换 $k$。得到 $x$ 的逆元：$(p-k)r^{-1}$，其中 $k=\lfloor\frac{p}{x}\rfloor$，$r=p\bmod x$。
+
+因为 $r<x$，所以在从小到大递推 $x^{-1}$ 的时候，可以直接使用 $r^{-1}$。补一个 $1^{-1} = 1$
+
+### 快速斐波那契
 
 数学原理。$O(\log_2 n)$，常数略小于矩阵乘法。
 
@@ -209,7 +291,7 @@ priority_queue 默认是**大根堆**（堆顶为最大元素）。
 --8<-- "oi-note/fast-fibonacci.cpp"
 ```
 
-## 并查集
+### 并查集
 
 初始化时把 `fa[i]` 设为 `i`，表示每个元素自身构成单元集合。
 
@@ -219,13 +301,23 @@ priority_queue 默认是**大根堆**（堆顶为最大元素）。
 
 `merge()` 注意先求 `fx` 和 `fy`，再把 `fx` 挂到 `fy` 的名下。
 
-可用于 Kruskal 算法求最小生成树，注意连边时仍然要判断两个节点是否在同一个集合中。
+可用于 [Kruskal 算法求最小生成树](#最小生成树)。
 
 ```cpp
 --8<-- "oi-note/dsu.cpp"
 ```
 
-## 快速幂
+### 最小生成树
+
+采用 Kruskal 算法：将边按照边权从小到大排序，依次连边，当节点全连通时即为最小生成树。
+
+注意连边时要判断两个节点是否在同一个集合中。
+
+```cpp
+--8<-- "oi-note/mst-kruskal.cpp"
+```
+
+### 快速幂
 
 求 $a^b \bmod p$。
 
@@ -233,7 +325,29 @@ priority_queue 默认是**大根堆**（堆顶为最大元素）。
 --8<-- "oi-note/qpow.cpp"
 ```
 
-## 树状数组
+### 单源最短路径 / Dijkstra
+
+使用 `priority_queue`，其中 `top` 为最小距离。
+
+```cpp
+--8<-- "oi-note/dijkstra.cpp"
+```
+
+### 拓扑排序 / 先后顺序约束
+
+$x \rightarrow y$ 表示 $x$ **先于** $y$ 被输出。
+
+入度为 0 的点必然在开头。
+
+统计每个点的入度，入度为 0 就加入队列。
+
+当队列不为空则循环：输出队首元素，删除队首元素，遍历队首元素能走到的节点并入度 −1（删除队首元素的所有连边），如果入度为 0 就入队。
+
+```cpp
+--8<-- "oi-note/topological-sort.cpp"
+```
+
+### 树状数组
 
 数组起始下标必须是 1，否则对于下标 0，0 ± lowbit(0) 都是 0，会造成死循环。
 
@@ -241,11 +355,25 @@ priority_queue 默认是**大根堆**（堆顶为最大元素）。
 
 `get()` 的循环条件是 `i > 0`，原因见上。
 
+可用于 [区间内不超过 k 的元素个数 / 离线二维数点](#区间内不超过-k-的元素个数--离线二维数点)。
+
 ```cpp
 --8<-- "oi-note/fenwick.cpp"
 ```
 
-## 取整函数
+### 离线二维数点 / 区间内不超过 k 的元素个数
+
+给定数列 $\{a_n\}$，求 $a_l \sim a_r$ 中不超过 $k$ 的数有多少个，仅询问无修改。
+
+对于所有询问，按照 $k$ 从小到大排序。从小到大地加入数列中的项，达到某个 $k$ 时就统计对应的 $a_l \sim a_r$ 中已经加入了多少个数。
+
+加入数列中的某一项，就在以该项为下标处加 1；统计已经加了多少个数，就是区间求和。使用树状数组。
+
+```cpp
+--8<-- "oi-note/offline-2d-count.cpp"
+```
+
+### 取整函数
 
 ```cpp
 double floor(double num); // 向下取整
@@ -253,7 +381,7 @@ double  ceil(double num); // 向上取整
 double round(double num); // 四舍五入
 ```
 
-## 类型大全
+### 类型大全
 
 ```cpp
          short min = -32768
@@ -280,7 +408,7 @@ unsigned long long max =  18446744073709551615
 unsigned char max =  255
 ```
 
-## 手写 48 位高精度
+### 手写 48 位高精度
 
 最高十进制 48 位，即最大可存储 $10^{48}-1$。
 
@@ -288,7 +416,7 @@ unsigned char max =  255
 --8<-- "oi-note/bigint-48.cpp"
 ```
 
-## 普通快读
+### 普通快读
 
 ```cpp
 --8<-- "oi-note/fast-read-1.cpp"
@@ -298,13 +426,13 @@ unsigned char max =  255
 --8<-- "oi-note/fast-read-2.cpp"
 ```
 
-## 内存映射快读
+### 内存映射快读
 
 ```cpp
 --8<-- "oi-note/fast-read-mmap.cpp"
 ```
 
-## 高精度
+### 高精度
 
 ```cpp
 --8<-- "oi-note/bigint.cpp"
