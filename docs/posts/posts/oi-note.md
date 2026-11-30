@@ -39,14 +39,6 @@ for (int i = 1; i <= 1000; i++) {
 --8<-- "oi-note/discretize.cpp"
 ```
 
-### 生成随机数
-
-生成 $[n,m]$ 内的随机整数。
-
-```cpp
---8<-- "oi-note/random.cpp"
-```
-
 ## 数据结构
 
 ### ST 表
@@ -392,6 +384,14 @@ $x \rightarrow y$ 表示 $x$ **先于** $y$ 被输出。
 --8<-- "oi-note/bigint-48.cpp"
 ```
 
+### 生成随机数
+
+生成 $[n,m]$ 内的随机整数。
+
+```cpp
+--8<-- "oi-note/random.cpp"
+```
+
 ## 附录
 
 ### 取整函数
@@ -410,16 +410,16 @@ double round(double num);  // 四舍五入
 unsigned short max =  65535
 
          int min = -2147483648
-         int max =  2147483647
-unsigned int max =  4294967295
+         int max =  2147483647 (2e9)
+unsigned int max =  4294967295 (4e9)
 
          long min = -9223372036854775808
-         long max =  9223372036854775807
-unsigned long max =  18446744073709551615
+         long max =  9223372036854775807 (9e18)
+unsigned long max = 18446744073709551615 (1e19)
 
          long long min = -9223372036854775808
-         long long max =  9223372036854775807
-unsigned long long max =  18446744073709551615
+         long long max =  9223372036854775807 (9e18)
+unsigned long long max = 18446744073709551615 (1e19)
 
   sizeof(char)    =  8
          char min = -128
@@ -429,4 +429,40 @@ unsigned long long max =  18446744073709551615
 unsigned char max =  255
 ```
 
-<div id="end"></div>
+### GCC 编译选项
+
+```
+g++ -std=c++14 -O2 -Wall -Wextra -Wpedantic -Wshadow -Werror -fno-ms-extensions
+```
+
+- `-Wshadow`：警告重名变量的作用域问题
+- `-Werror`：把所有的 Warning 视为 Error
+- `-fno-ms-extensions`：禁用微软 MSVC 扩展
+- `-fexec-charset=gbk`：让生成的 .exe 使用 GBK 编码，可以在 Windows 中直接显示中文
+
+### ClangFormat 格式化选项
+
+```
+{ BasedOnStyle: Google,
+IndentWidth: 4,
+ColumnLimit: 120 }
+```
+
+- `AlignConsecutiveMacros: AcrossEmptyLinesAndComments`：对齐宏定义
+
+### AStyle 格式化选项
+
+- 括号风格：Java
+- 缩进风格：Spaces
+- Tab 宽度：4
+
+自定义选项：
+  
+```
+-p -H -U
+```
+
+- 可简写为 `-pHU`
+- `-p`：等价于 `--pad-oper`，运算符两侧加空格，包括逗号
+- `-H`：等价于 `--pad-header`，if、for、while 等关键字后加空格
+- `-U`：等价于 `--unpad-paren`，移除括号内外多余空格

@@ -1,0 +1,66 @@
+% pdf 版式配置，由 scripts/oi-note/make_tex.py 通过 pandoc -H 注入
+\usepackage[export]{adjustbox}
+\setkeys{Gin}{max width=\linewidth}
+\providecommand{\bold}[1]{\mathbf{#1}}
+
+% ---------- 等宽字体：Consolas ----------
+\setmonofont{Consolas}
+
+% ---------- 代码块：细线框包裹 ----------
+\lstset{
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=flexible,
+  keepspaces=true,
+  basicstyle=\ttfamily\small,
+  showstringspaces=false,
+  numbers=none,
+  tabsize=4,
+  extendedchars=true,
+  frame=single,
+  framerule=0.4pt,
+  framesep=4pt,
+  rulecolor=\color{black!40}
+}
+
+% ---------- 页眉：左上角显示当前二级标题；页脚：右下角页码 ----------
+\usepackage{fancyhdr}
+\makeatletter
+\renewcommand{\sectionmark}[1]{\markboth{}{#1}}
+\def\subsectionmark#1{}% 三级标题不参与页眉
+\makeatother
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\normalfont\rightmark}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[R]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% 每个二级标题另起一页
+\AddToHook{cmd/section/before}{\clearpage}
+
+% ---------- 紧凑排版 ----------
+\ctexset{
+  section/beforeskip = 1.2ex plus .3ex minus .2ex,
+  section/afterskip = .6ex plus .2ex,
+  subsection/beforeskip = .9ex plus .2ex minus .1ex,
+  subsection/afterskip = .4ex plus .1ex,
+}
+\usepackage{enumitem}
+\setlist{itemsep=2pt, topsep=3pt, parsep=0pt, leftmargin=2em}
+\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{2pt plus 1pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\AtBeginDocument{%
+  \linespread{1.05}\selectfont
+  \setlength{\parskip}{0.35em plus .08em minus .08em}%
+  \setlength{\parindent}{2em}%
+}

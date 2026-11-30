@@ -19,7 +19,7 @@ hide:
 
     按时间倒序浏览全部文章。
 
-    [:octicons-arrow-right-24: 进入博客](blog/index.md)
+    [:octicons-arrow-right-24: 进入博客](posts/index.md)
 
 - :material-tag-outline: **标签**
 

@@ -72,12 +72,12 @@ mkdocs build --strict   # 把警告当成错误，适合在 CI 里用
 | GitHub 仓库链接 | `mkdocs.yml` 的 `repo_url` / `repo_name` |
 | 页脚版权 | `mkdocs.yml` 的 `copyright` |
 | 社交链接（GitHub、邮箱） | `mkdocs.yml` 的 `extra.social` |
-| 作者昵称、头像、主页 | [docs/blog/.authors.yml](docs/blog/.authors.yml) |
+| 作者昵称、头像、主页 | [docs/posts/.authors.yml](docs/posts/.authors.yml) |
 | 个人介绍 | [docs/about.md](docs/about.md) |
 
 ## 4. 写一篇新文章
 
-在 `docs/blog/posts/` 下新建 `.md` 文件，头部元信息格式如下：
+在 `docs/posts/posts/` 下新建 `.md` 文件，头部元信息格式如下：
 
 ```markdown
 ---
