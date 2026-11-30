@@ -16,7 +16,23 @@ tags:
 
 ### 二分
 
+开区间二分写法：
+
 ![image](./binary_search.png)
+
+STL 函数（适用于 **升序** 数组或 vector）：
+
+```cpp
+bool binary_search(It first, It last, const T& value);  // 判断 value 是否存在
+It lower_bound(It first, It last, const T& value);  // 返回第一个 >= value 的位置
+It upper_bound(It first, It last, const T& value);  // 返回第一个 > value 的位置
+```
+
+vector 传参使用 `.begin()` 和 `.end()`。
+
+`upper_bound - lower_bound` 即为 value 的个数。
+
+返回值是 **迭代器或地址**，减去 `.begin()` 或数组首地址才能得到下标。
 
 ### 浮点数二分
 
@@ -33,7 +49,11 @@ for (int i = 1; i <= 1000; i++) {
 
 ### 数列离散化
 
-使用 `set`，两个数组 `id2v`、`v2id` 分别表示从 **离散化的 ID 到原值** 和从 **原值到离散化的 ID** 的映射。
+先用 `sort()` 排序，再用 `unique()` 去重，查找时用 `lower_bound()` 求下标 + 1。
+
+或者使用 set，两个数组 `id2v`、`v2id` 分别表示从 **离散化的 ID 到原值** 和从 **原值到离散化的 ID** 的映射。
+
+**set 写法较慢。**
 
 ```cpp
 --8<-- "oi-note/discretize.cpp"
@@ -73,7 +93,7 @@ for (int k = 0; k <= K; k++)
 
 ### 单调栈 / 后出现的较大元素
 
-使用 `deque` 便于理解，注意栈中存的是 **数组下标**。
+使用 deque 便于理解，注意栈中存的是 **数组下标**。
 
 ```
 deque:
@@ -88,7 +108,7 @@ deque:
 
 ### 单调队列 / 滑动窗口 RMQ
 
-使用 `deque`，注意队列中存的是 **数组下标**。
+使用 deque，注意队列中存的是 **数组下标**。
 
 ```
 deque:
@@ -105,9 +125,9 @@ deque:
 
 ### 堆 / 优先队列 / priority_queue
 
-`priority_queue` 默认是**大根堆**（堆顶为最大元素）。
+priority_queue 默认是 **大根堆**（堆顶为最大元素）。
 
-**小根堆**请使用 greater：`priority_queue<ll, vector<ll>, greater<ll>> q;`
+**小根堆** 请使用 greater：`priority_queue<ll, vector<ll>, greater<ll>> q;`
 
 或重新定义比较函数：
 
@@ -169,7 +189,7 @@ deque:
 
 `begin >= end` 表示空区间（无效区间）。
 
-注意 `while` 的条件是 `&&`。
+注意 while 的条件是 `&&`。
 
 空间复杂度 $O(n)$。
 
@@ -246,7 +266,7 @@ deque:
 
 注意 $-k$ 为负数，不能直接乘，我们用 $p-k$ 替换 $k$。得到 $x$ 的逆元：$(p-k)r^{-1}$，其中 $k=\lfloor\frac{p}{x}\rfloor$，$r=p\bmod x$。
 
-因为 $r<x$，所以在从小到大递推 $x^{-1}$ 的时候，可以直接使用 $r^{-1}$。补一个 $1^{-1} = 1$
+因为 $r<x$，所以在从小到大递推 $x^{-1}$ 的时候，可以直接使用 $r^{-1}$。补一个 $1^{-1} = 1$。
 
 ### Miller-Rabin 素性测试
 
@@ -320,7 +340,7 @@ deque:
 
 ### 单源最短路径 / Dijkstra
 
-使用 `priority_queue`，其中 `top` 为最小距离。
+使用 priority_queue，其中 `top` 为最小距离。
 
 ```cpp
 --8<-- "oi-note/dijkstra.cpp"
