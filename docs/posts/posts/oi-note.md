@@ -354,7 +354,7 @@ $x \rightarrow y$ 表示 $x$ **先于** $y$ 被输出。
 
 ## 其他
 
-### 普通快读
+### 快速读入
 
 ```cpp
 --8<-- "oi-note/fast-read-1.cpp"
@@ -364,24 +364,10 @@ $x \rightarrow y$ 表示 $x$ **先于** $y$ 被输出。
 --8<-- "oi-note/fast-read-2.cpp"
 ```
 
-### 内存映射快读
-
-```cpp
---8<-- "oi-note/fast-read-mmap.cpp"
-```
-
-### 高精度
+### 高精度整数
 
 ```cpp
 --8<-- "oi-note/bigint.cpp"
-```
-
-### 手写 48 位高精度
-
-最高十进制 48 位，即最大可存储 $10^{48}-1$。
-
-```cpp
---8<-- "oi-note/bigint-48.cpp"
 ```
 
 ### 生成随机数
