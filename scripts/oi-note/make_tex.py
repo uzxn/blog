@@ -4,11 +4,11 @@
 
 做四件事：
 1. 展开 pymdownx.snippets 的引用（--8<-- "oi-note/xxx.cpp"），读取 snippets/oi-note/
-2. 把一级标题转成 pandoc 的 title 元数据；把站内锚点链接绑定到 ASCII 标签
+2. 把一级标题转成 pandoc 的 title 元数据
 3. 调 pandoc 生成 LaTeX（ctexart + XeLaTeX + listings 代码块）
 4. 后处理：删掉标题页与日期、图片居中并缩到 60% 页宽、目录页屏蔽页眉并单独占页
 
-依赖：Python 3.8+、pandoc。编译 PDF 用同目录的 build_pdf.ps1（需要 TeX Live 的 xelatex）。
+依赖：Python 3.8+、pandoc。编译 PDF 用同目录的 build_pdf.py（需要 TeX Live 的 xelatex）。
 
 用法：
     python scripts/oi-note/make_tex.py
@@ -32,12 +32,6 @@ DEFAULT_SNIPPETS = REPO / "snippets" / "oi-note"
 DEFAULT_HEADER = HERE / "header.tex"
 
 IMAGE_WIDTH = r"0.6\linewidth"
-
-# 站内链接：(链接文字, 目标标题文字)。标题或链接文字改名时，这里要同步修改。
-SITE_LINKS = [
-    ("Kruskal 算法求最小生成树", "最小生成树"),
-    ("区间内不超过 k 的元素个数 / 离线二维数点", "离线二维数点 / 区间内不超过 k 的元素个数"),
-]
 
 TOC_HEADER_BLOCK = r"""\makeatletter
 \let\oi@markboth\markboth
@@ -80,31 +74,6 @@ def take_title(text):
     if not m:
         fail("找不到一级标题（# ...），无法确定文档标题")
     return text[: m.start()] + text[m.end() :], m.group(1).strip()
-
-
-def bind_site_links(text):
-    """`[文字](#锚点)` 绑定到对应标题的 ASCII 标签，让 PDF 内部引用可跳转。"""
-    for i, (link_text, heading) in enumerate(SITE_LINKS, start=1):
-        anchor = "oi-ref-%d" % i
-        text, n_link = re.subn(
-            re.escape(link_text) + r"\]\(#[^)]*\)",
-            link_text + "](#" + anchor + ")",
-            text,
-        )
-        text, n_head = re.subn(
-            r"^### " + re.escape(heading) + r"\s*$",
-            "### " + heading + " {#" + anchor + "}",
-            text,
-            flags=re.M,
-        )
-        if n_link != 1 or n_head != 1:
-            print("警告: 站内链接「%s」未能完整绑定（链接 %d 处，标题 %d 处），" "请检查 md 或修改 SITE_LINKS" % (link_text, n_link, n_head))
-
-    pending = sorted(set(re.findall(r"\]\(#[^)]*\)", text)))
-    unresolved = [item for item in pending if not item.startswith("](#oi-ref-")]
-    if unresolved:
-        print("警告: 以下站内链接没有绑定，PDF 中不会有跳转: " + ", ".join(unresolved))
-    return text
 
 
 def run_pandoc(md_path, tex_path, header, title, work_dir):
@@ -202,7 +171,6 @@ def main():
         text = md.read_text(encoding="utf-8").replace("\r\n", "\n")
         text, n_snip = expand_snippets(text, snippets)
         text, title = take_title(text)
-        text = bind_site_links(text)
 
         expanded = work / "expanded.md"
         expanded.write_text(text, encoding="utf-8", newline="\n")

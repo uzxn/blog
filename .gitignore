@@ -1,6 +1,7 @@
 # 构建产物
 site/
 build/
+*.exe
 
 # MkDocs 缓存
 .cache/
