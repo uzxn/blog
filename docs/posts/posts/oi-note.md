@@ -510,6 +510,20 @@ double  ceil(double num);  // 向上取整
 double round(double num);  // 四舍五入
 ```
 
+### 输出精度控制
+
+- 当 `fixed` 未设定时，`setprecision()` 表示 **总有效数字**
+- 当 `fixed` 已设定时，`setprecision()` 表示 **小数点后的位数**
+
+`fixed` 或 `setprecision()` 一旦使用，后面所有输出均会生效。使用 `cout << defaultfloat;` 恢复默认格式。
+
+```cpp
+#include <iomanip>
+
+double num = 3.141592653589793238462643383279;
+cout << fixed << setprecision(2) << num;  // 输出结果为 3.14
+```
+
 ### 基础类型取值范围
 
 ```cpp
