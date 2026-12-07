@@ -72,6 +72,43 @@ for (int i = 1; i <= 1000; i++) {
 
 ## 数据结构
 
+### 双栈模拟队列
+
+使用两个栈 f 和 s 实现一个队列。push 时插入到 f 中；pop 时如果为 s 为空就把 f 中的元素依次插入 s，再让 s 栈顶元素出栈。
+
+```cpp
+struct Queue {
+    vector<ll> f, s;
+    void push(ll x) { f.push_back(x); }
+    void pop(void) {
+        if (s.empty()) {
+            while (!f.empty()) {
+                s.push_back(f.back());
+                f.pop_back();
+            }
+        }
+        s.pop_back();
+    }
+    ll front(void) {
+        if (s.empty()) {
+            while (!f.empty()) {
+                s.push_back(f.back());
+                f.pop_back();
+            }
+        }
+        return s.back();
+    }
+    ll size(void) { return f.size() + s.size(); }
+    bool empty(void) { return f.empty() && s.empty(); }
+};
+```
+
+### 异或双向链表
+
+实现双向链表时，在 Node 中加入 `Node *lr = left ^ right`，即前后两个节点地址的 **异或值**。
+
+正向遍历时维护上一个节点地址 `left`，通过 `lr ^ left` 即可得到 `right`；反向遍历时维护上一个节点地址 `right`，通过 `lr ^ right` 即可得到 `left`。
+
 ### 堆 / 优先队列 / priority_queue
 
 priority_queue 默认是 **大根堆**（堆顶为最大元素）。
@@ -295,6 +332,62 @@ for (int k = 0; k <= K; k++)
 
 ```cpp
 --8<-- "oi-note/fast-fibonacci.cpp"
+```
+
+### 空间解析几何
+
+由于浮点数误差，用 $\cos \theta = \frac{\vec{a} \cdot \vec{b}}{|\vec{a}| |\vec{b}|}$ 算向量夹角时可能会出现 **超出** $[-1,1]$ 的数，后续计算 $\sin \theta$ 时会导致 **负数开根** 出现 `NaN`。
+
+求面积用叉乘。
+
+```cpp
+// 点坐标或向量坐标
+struct Point {
+    double x = 0.0, y = 0.0, z = 0.0;
+    friend Point operator+(Point a, Point b) {  // 向量加法
+        a.x += b.x, a.y += b.y, a.z += b.z;
+        return a;
+    }
+    friend Point operator-(Point a, Point b) {  // 向量减法
+        a.x -= b.x, a.y -= b.y, a.z -= b.z;
+        return a;
+    }
+    friend Point operator*(double t, Point a) {  // 数乘向量
+        a.x *= t, a.y *= t, a.z *= t;
+        return a;
+    }
+    friend double operator*(Point a, Point b) {  // 数量积 (点乘, 内积)
+        double s = a.x * b.x + a.y * b.y + a.z * b.z;
+        return s;
+    }
+    double length(void) { return sqrt(*this * *this); }  // 点到原点距离 / 向量长度
+};
+
+// 向量积 (叉乘, 外积): 其长度为以 a, b 为邻边的平行四边形面积
+Point cross(Point a, Point b) {
+    Point c;
+    c.x = a.y * b.z - a.z * b.y;
+    c.y = a.z * b.x - a.x * b.z;
+    c.z = a.x * b.y - a.y * b.x;
+    return c;
+}
+
+// 以 a, b 为邻边的三角形面积
+double triangle(Point a, Point b) {
+    if (a.length() == 0 || b.length() == 0) return 0;
+    return 0.5 * cross(a, b).length();
+}
+
+// 求直线与平面交点
+// 直线 (参数方程): x = x0 + t dx; y = y0 + t dy; z = z0 + t dz
+// 平面: A x + B y + C z + D = 0;
+// (A x0 + B y0 + C z0 + D) + t (A dx + B dy + C dz) = 0
+// t = -(A x0 + B y0 + C z0 + D) / (A dx + B dy + C dz)
+Point intersect(Point p, Point d, double A, double B, double C, double D) {
+    double u = A * p.x + B * p.y + C * p.z + D;
+    double v = A * d.x + B * d.y + C * d.z;
+    return p - u / v * d;
+}
 ```
 
 ## 字符串

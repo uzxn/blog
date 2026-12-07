@@ -1,4 +1,4 @@
-const ll N = 505, M = 50005;
+constexpr ll N = 505, M = 50005;
 
 ll n, m, e, ans;
 ll head[N], cnt, match[N];

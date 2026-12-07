@@ -1,4 +1,4 @@
-const ll N = 5e5 + 5;
+constexpr ll N = 5e5 + 5;
 
 struct Edge {
     ll f, t, nxt;

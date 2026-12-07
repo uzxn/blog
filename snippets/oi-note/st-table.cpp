@@ -19,7 +19,7 @@ struct ST {
     }
 
     // 查询区间 [l, r] 的最大值
-    ll query(ll l, ll r) const {
+    ll query(ll l, ll r) {
         ll k = lg[r - l + 1];
         return max(st[k][l], st[k][r - (1 << k) + 1]);
     }

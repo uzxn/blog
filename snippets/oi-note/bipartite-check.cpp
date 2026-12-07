@@ -1,4 +1,4 @@
-const ll N = 1e5 + 5, M = 2e5 + 5;
+constexpr ll N = 1e5 + 5, M = 2e5 + 5;
 
 struct Edge {
     ll v, nxt;
