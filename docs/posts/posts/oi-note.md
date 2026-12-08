@@ -185,16 +185,133 @@ deque:
 --8<-- "oi-note/fenwick.cpp"
 ```
 
-### 离线二维数点 / 区间内不超过 k 的元素个数
+### 离线二维数点 / 静态区间不超过 k 的个数
 
-给定数列 $\{a_n\}$，求 $a_l \sim a_r$ 中不超过 $k$ 的数有多少个，仅询问无修改。
+给定数列 $\{a_n\}$，求区间 $[l,r]$ 中不超过 $k$ 的数有多少个，仅询问无修改。
 
-对于所有询问，按照 $k$ 从小到大排序。从小到大地加入数列中的项，达到某个 $k$ 时就统计对应的 $a_l \sim a_r$ 中已经加入了多少个数。
+对于所有询问，按照 $k$ 从小到大排序。从小到大地加入数列中的项，达到某个 $k$ 时就统计对应的 $[l,r]$ 中已经加入了多少个数。
 
-加入数列中的某一项，就在以该项为下标处加 1；统计已经加了多少个数，就是区间求和。使用树状数组。
+加入数列中的某一项，就在该项的位置加 1；统计已经加了多少个数，就是区间求和。使用树状数组。
 
 ```cpp
 --8<-- "oi-note/offline-2d-count.cpp"
+```
+
+### 静态区间第 k 小
+
+整体二分。
+
+[P1533 可怜的狗狗](https://www.luogu.com.cn/problem/P1533)
+
+```cpp
+#include <bits/stdc++.h>
+#define endl '\n'
+using namespace std;
+using ll = long long;
+
+constexpr ll N = 3e5 + 5;
+
+struct Query {
+    ll l, r, k, idx;
+    friend bool operator<(const Query a, const Query b) {
+        if (a.l == b.l) return a.r < b.r;
+        return a.l < b.l;
+    }
+};
+
+struct Node {
+    ll v, idx;
+    friend bool operator<(const Node a, const Node b) {
+        if (a.v == b.v) return a.idx < b.idx;
+        return a.v < b.v;
+    }
+};
+
+struct BIT {
+    ll n;
+    vector<ll> data;
+    BIT(ll param) {
+        n = param;
+        data.resize(n + 1, 0);
+    }
+    void add(ll i, ll x) {
+        for (; i <= n; i += i & -i) data[i] += x;
+    }
+    ll get(ll i) {
+        ll sum = 0;
+        for (; i > 0; i -= i & -i) sum += data[i];
+        return sum;
+    }
+    ll get(ll l, ll r) { return get(r) - get(l - 1); }
+};
+
+#define search(a, b, c, d)         \
+    do {                           \
+        ll _l = a, _r = b;         \
+        while (_l + 1 < _r) {      \
+            ll _m = (_l + _r) / 2; \
+            c ? _l = _m : _r = _m; \
+        }                          \
+        d;                         \
+    } while (0)
+
+ll n, m, ans[N];
+Node a[N];
+Query q[N];
+
+void solve(BIT& bit, ll valL, ll valR, Query* query, ll queryL, ll queryR) {
+    if (queryL > queryR) return;
+    if (valL == valR) {
+        for (ll i = queryL; i <= queryR; i++) ans[query[i].idx] = valL;
+        return;
+    }
+
+    ll valM = (valL + valR) / 2;
+    ll front = 0, back = 0;
+    search(0, n + 1, a[_m].v < valL, front = _r);
+    search(0, n + 1, a[_m].v <= valM, back = _l);
+    for (ll i = front; i <= back; i++) bit.add(a[i].idx, 1);
+
+    ll p1 = queryL - 1;
+    for (ll i = queryL; i <= queryR; i++) {
+        const ll cnt = bit.get(query[i].l, query[i].r);
+        if (query[i].k <= cnt) {
+            swap(query[i], query[p1 + 1]);
+            p1++;
+        } else {
+            query[i].k -= cnt;
+        }
+    }
+
+    for (ll i = front; i <= back; i++) bit.add(a[i].idx, -1);
+    solve(bit, valL, valM, query, queryL, p1);
+    solve(bit, valM + 1, valR, query, p1 + 1, queryR);
+}
+
+int main(void) {
+#ifdef ONLINE_JUDGE
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+#endif
+
+    cin >> n >> m;
+    for (ll i = 1; i <= n; i++) {
+        cin >> a[i].v;
+        a[i].idx = i;
+    }
+    for (ll i = 1; i <= m; i++) {
+        cin >> q[i].l >> q[i].r >> q[i].k;
+        q[i].idx = i;
+    }
+    sort(a + 1, a + 1 + n);
+    sort(q + 1, q + 1 + m);
+
+    BIT bit(n);
+    solve(bit, a[1].v, a[n].v, q, 1, m);
+    for (ll i = 1; i <= m; i++) cout << ans[i] << endl;
+
+    return 0;
+}
 ```
 
 ### ST 表
