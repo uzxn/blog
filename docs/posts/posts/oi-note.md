@@ -402,9 +402,34 @@ for (int k = 0; k <= K; k++)
 
 ## 数学
 
-### 快速幂
+### GCD 与 LCM
 
-求 $a^b \bmod p$。
+$\gcd(a,b)\times\mathrm{lcm}(a,b)=ab$。
+
+```cpp
+ll gcd(ll a, ll b) { return b == 0 ? a : gcd(b, a % b); }
+ll lcm(ll a, ll b) { return a * b / gcd(a, b); }
+```
+
+对于多个数：$\gcd(a,b,c)=\gcd(\gcd(a,b),c)$，$\mathrm{lcm}(a,b,c)=\mathrm{lcm}(\mathrm{lcm}(a,b),c)$。
+
+$\gcd(ab,ac,bc)\times\mathrm{lcm}(a,b,c)=abc$，$\frac{(a,b,c)^2}{(a,b)(a,c)(b,c)} = \frac{[a,b,c]^2}{[a,b][a,c][b,c]}$。
+
+### 费马小定理与欧拉定理
+
+$\varphi(n)$ 表示 $[1,n]$ 的正整数中与 $n$ 互质的个数。特别地，当 $p$ 为素数时，$\varphi(p) = p-1$。
+
+欧拉定理：当 $\gcd(a,m)=1$ 时，有 $a^{\varphi(m)}\equiv 1\pmod m$。
+
+当 $m$ 为素数且 $\gcd(a,m)=1$ 时，有 $\varphi(m)=m-1$，此时欧拉定理即为费马小定理：$a^{m-1}\equiv 1\pmod m$。等价地，当 $m$ 为素数时，对任意整数 $a$，有 $a^m\equiv a\pmod m$。
+
+扩展欧拉定理：设 $\varphi=\varphi(m)$，$b$ 为非负整数，则
+
+- 当 $\gcd(a,m)=1$ 时，有 $a^b\equiv a^{b\bmod \varphi}\pmod m$
+
+- 当 $\gcd(a,m)\ne 1$ 且 $b<\varphi$ 时，直接使用快速幂计算 $a^b\bmod m$
+
+- 当 $\gcd(a,m)\ne 1$ 且 $b\ge \varphi$ 时，有 $a^b\equiv a^{\varphi+(b\bmod \varphi)}\pmod m$
 
 ```cpp
 --8<-- "oi-note/qpow.cpp"
@@ -412,24 +437,105 @@ for (int k = 0; k <= K; k++)
 
 ### 取模和逆元
 
-当 $p$ 为质数时，$b^{-1} = b^{p-2} \bmod p$。
+当 $p$ 为素数时，若 $b$ 不是 $p$ 的倍数，则有 $b^{-1} \equiv b^{p-2} \pmod p$。
 
 ```cpp
 (a + b) % mod = ((a % mod) + (b % mod)) % mod
+(a - b) % mod = ((a % mod) + mod - (b % mod)) % mod
 (a * b) % mod = ((a % mod) * (b % mod)) % mod
-(a - b) % mod = ((a % mod) - (b % mod) + mod) % mod
 (a / b) % mod = ((a % mod) * (inv(b) % mod)) % mod
 ```
 
-求 $x$ 在模 $p$ 意义下的逆元，以下的等式均为模 $p$ 意义：
+用递推方法求前 $n$ 个正整数的逆元，以下等式均为模 $p$ 意义：
 
-1. 做带余除法：设 $p=kx+r$ $(r<x)$，其中 $k=\lfloor\frac{p}{x}\rfloor$，$r=p\bmod x$，显然有 $p>k$，则 $kx+r = 0$
+1. 对于正整数 $x$，做带余除法：设 $p=kx+r$ $(r<x)$，其中 $k=\lfloor\frac{p}{x}\rfloor$，$r=p\bmod x$，显然有 $p>k$，则 $kx+r = 0$
 2. 反解 $x$，得 $x = -rk^{-1}$
 3. 两边取倒数，得 $x^{-1} = -kr^{-1}$
 
-注意 $-k$ 为负数，不能直接乘，我们用 $p-k$ 替换 $k$。得到 $x$ 的逆元：$(p-k)r^{-1}$，其中 $k=\lfloor\frac{p}{x}\rfloor$，$r=p\bmod x$。
+注意 $-k$ 为负数，不能直接乘，用 $p-k$ 替换 $k$，得到 $x$ 的逆元：$(p-k)r^{-1}$，其中 $k=\lfloor\frac{p}{x}\rfloor$，$r=p\bmod x$。
 
 因为 $r<x$，所以在从小到大递推 $x^{-1}$ 的时候，可以直接使用 $r^{-1}$。补一个 $1^{-1} = 1$。
+
+用前缀积求任意 $n$ 个正整数的逆元：设 $T_i$ 为前缀积，从后往前，$T_i^{-1}=a_{i+1}T_{i+1}^{-1}$，则 $a_i^{-1}=T_{i-1}T_i^{-1}$。
+
+### 筛法
+
+素数筛，求最小素因子、欧拉函数和莫比乌斯函数。
+
+使用 `bitset` / `vector<bool>` 的埃氏筛比线性筛更快。
+
+`long long` 数组长度大于 $10^7$ 会炸空间。欧拉函数和莫比乌斯函数一般现用现求，不用全筛出来。
+
+$\varphi(x)$ 是积性函数：若 $\gcd(a,b)=1$，则 $\varphi(ab) = \varphi(a)\varphi(b)$。特别地，当 $k$ 为奇数时，$\varphi(2k)=\varphi(k)$。
+
+根据素因子分解，$\varphi(n) = n\times\frac{p_1-1}{p_1}\times\frac{p_2-1}{p_2}\times\cdots\times\frac{p_k-1}{p_k}$，其中 $p_1,p_2,\cdots,p_k$ 为 $n$ 分解出来的不同素因子。
+
+```cpp
+struct Sieve {
+    vector<bool> is_prime;
+    vector<ll> primes;
+    // vector<ll> min_prime_fact;
+    // vector<ll> phi, mu;
+
+    Sieve(ll n) {
+        is_prime.resize(n + 1, 1);
+        is_prime[0] = is_prime[1] = 0;
+
+        primes.clear();
+        // min_prime_fact.resize(n + 1);
+        // phi.resize(n + 1);
+        // phi[1] = 1;
+        // mu.resize(n + 1);
+        // mu[1] = 1;
+
+        for (ll i = 2; i * i <= n; i++) {
+            if (is_prime[i]) {
+                for (ll j = i * i; j <= n; j += i) {
+                    is_prime[j] = 0;
+                    // if (min_prime_fact[j] == 0) {
+                    //     min_prime_fact[j] = i;
+                    // }
+                }
+            }
+        }
+
+        for (ll i = 2; i <= n; i++) {
+            if (is_prime[i]) {
+                primes.push_back(i);
+                // min_prime_fact[i] = i;
+                // phi[i] = i - 1;
+                // mu[i] = -1;
+            } else {
+                // const ll k = i / min_prime_fact[i];
+                // if (k % min_prime_fact[i] == 0) {
+                //     phi[i] = phi[k] * min_prime_fact[i];
+                //     mu[i] = 0;
+                // } else {
+                //     phi[i] = phi[k] * (min_prime_fact[i] - 1);
+                //     mu[i] = -mu[k];
+                // }
+            }
+        }
+    }
+};
+```
+
+### Lucas 定理
+
+$\mathrm{C}_n^m = \binom{n}{m}$。当 $n<m$ 时，规定 $\binom{n}{m}=0$。
+
+当 $p$ 为素数时，$\binom{n}{m} \equiv \binom{n\bmod p}{m\bmod p} \times \binom{\lfloor n/p \rfloor}{\lfloor m/p \rfloor} \pmod p$，其中第一项使用常规方法（杨辉三角递推预处理 $p\times p$）计算，第二项继续使用 Lucas 定理。
+
+```cpp
+ll binom(ll n, ll m) {
+    if (n < m) return 0;
+    return fac[n] * inv(fac[m]) % p * inv(fac[n - m]) % p;
+}
+ll lucas(ll n, ll m) {
+    if (n == 0) return 1;
+    return binom(n % p, m % p) * lucas(n / p, m / p) % p;
+}
+```
 
 ### Miller-Rabin 素性测试
 
@@ -445,7 +551,7 @@ for (int k = 0; k <= K; k++)
 
 ### 快速斐波那契
 
-数学原理。$O(\log_2 n)$，常数略小于矩阵乘法。
+$O(\log_2 n)$，常数略小于矩阵乘法。
 
 ```cpp
 --8<-- "oi-note/fast-fibonacci.cpp"
