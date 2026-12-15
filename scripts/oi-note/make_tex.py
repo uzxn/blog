@@ -2,11 +2,10 @@
 # -*- coding: utf-8 -*-
 """把 docs/posts/posts/oi-note.md 转成可用 XeLaTeX 编译的 .tex。
 
-做四件事：
-1. 展开 pymdownx.snippets 的引用（--8<-- "oi-note/xxx.cpp"），读取 snippets/oi-note/
-2. 把一级标题转成 pandoc 的 title 元数据
-3. 调 pandoc 生成 LaTeX（ctexart + XeLaTeX + listings 代码块）
-4. 后处理：删掉标题页与日期、图片居中并缩到 60% 页宽、目录页屏蔽页眉并单独占页
+做三件事：
+1. 把一级标题转成 pandoc 的 title 元数据
+2. 调 pandoc 生成 LaTeX（ctexart + XeLaTeX + listings 代码块）
+3. 后处理：删掉标题页与日期、图片居中并缩到 60% 页宽、目录页屏蔽页眉并单独占页
 
 依赖：Python 3.8+、pandoc。编译 PDF 用同目录的 build_pdf.py（需要 TeX Live 的 xelatex）。
 
@@ -28,7 +27,6 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 DEFAULT_MD = REPO / "docs" / "posts" / "posts" / "oi-note.md"
 DEFAULT_OUT = REPO / "build" / "oi-note" / "oi-note.tex"
-DEFAULT_SNIPPETS = REPO / "snippets" / "oi-note"
 DEFAULT_HEADER = HERE / "header.tex"
 
 IMAGE_WIDTH = r"0.6\linewidth"
@@ -53,19 +51,6 @@ TOC_HEADER_BLOCK = r"""\makeatletter
 def fail(msg: str) -> NoReturn:
     print("错误: " + msg, file=sys.stderr)
     raise SystemExit(1)
-
-
-def expand_snippets(text, snippets_dir):
-    """把 --8<-- "oi-note/x.cpp" 这类引用换成真实代码。"""
-    pattern = re.compile(r'^--8<-- "oi-note/([^"]+)"$', re.M)
-
-    def repl(m):
-        path = snippets_dir / m.group(1)
-        if not path.is_file():
-            fail("缺少被引用的源码文件: " + str(path))
-        return path.read_text(encoding="utf-8").replace("\r\n", "\n").rstrip("\n")
-
-    return pattern.subn(repl, text)
 
 
 def take_title(text):
@@ -150,7 +135,6 @@ def main():
     parser.add_argument("--md", default=str(DEFAULT_MD), help="输入的 markdown")
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="输出的 .tex")
     parser.add_argument("--header", default=str(DEFAULT_HEADER), help="版式 header.tex")
-    parser.add_argument("--snippets", default=str(DEFAULT_SNIPPETS), help="代码片段目录")
     parser.add_argument("--keep-temp", action="store_true", help="保留临时目录便于排查")
     args = parser.parse_args()
 
@@ -160,7 +144,6 @@ def main():
     md = Path(args.md).resolve()
     out = Path(args.out).resolve()
     header = Path(args.header).resolve()
-    snippets = Path(args.snippets).resolve()
 
     for path, desc in ((md, "markdown"), (header, "header.tex")):
         if not path.is_file():
@@ -169,7 +152,6 @@ def main():
     work = Path(tempfile.mkdtemp(prefix="oi-note-"))
     try:
         text = md.read_text(encoding="utf-8").replace("\r\n", "\n")
-        text, n_snip = expand_snippets(text, snippets)
         text, title = take_title(text)
 
         expanded = work / "expanded.md"
@@ -189,7 +171,6 @@ def main():
                 fail("找不到图片: " + str(src))
             shutil.copy2(src, out.parent / Path(image).name)
 
-        print("已展开代码片段 %d 处" % n_snip)
         print("已生成: " + str(out))
     finally:
         if args.keep_temp:

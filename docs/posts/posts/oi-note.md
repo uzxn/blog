@@ -63,7 +63,36 @@ for (int i = 1; i <= 1000; i++) {
 **set 写法较慢。**
 
 ```cpp
---8<-- "oi-note/discretize.cpp"
+ll n, a[100005], b[100005];
+
+cin >> n;
+for (ll i = 1; i <= n; i++) cin >> a[i];
+
+copy(a + 1, a + 1 + n, b + 1);
+sort(b + 1, b + 1 + n);
+
+ll k = unique(b + 1, b + 1 + n) - b - 1;
+
+for (ll i = 1; i <= n; i++) {
+    cout << lower_bound(b + 1, b + k + 1, a[i]) - b << ' ';
+}
+
+/*
+set<ll> s;
+unordered_map<ll, ll> id2v, v2id;
+
+for (ll i = 1; i <= n; i++) {
+    cin >> a[i];
+    s.insert(a[i]);
+}
+
+ll id_cnt = 0;
+for (ll v : s) {
+    id_cnt++;
+    v2id[v] = id_cnt;
+    id2v[id_cnt] = v;
+}
+*/
 ```
 
 #### 重复元素不同 ID（离散化的 ID 是一个排列）
@@ -118,7 +147,10 @@ priority_queue 默认是 **大根堆**（堆顶为最大元素）。
 或重新定义比较函数：
 
 ```cpp
---8<-- "oi-note/priority-queue-compare.cpp"
+struct compare {
+    bool operator()(int a, int b) { return a > b; }  // 这里定义了小根堆
+};
+priority_queue<int, vector<int>, compare> q_min;
 ```
 
 - `empty()`：检查队列是否为空。
@@ -139,7 +171,18 @@ deque:
 求后出现的较大元素时，栈中从 `front` 到 `back` **单调递减**。队尾被淘汰的元素的答案就是新加入的元素。
 
 ```cpp
---8<-- "oi-note/monotonic-stack.cpp"
+deque<ll> q;
+
+for (ll i = 1; i <= n; i++) {
+    while (!q.empty() && a[q.back()] < a[i]) {
+        ans[q.back()] = i;
+        q.pop_back();
+    }
+    q.push_back(i);
+}
+
+for (ll i = 1; i <= n; i++) cout << ans[i] << ' ';
+cout << endl;
 ```
 
 ### 单调队列 / 滑动窗口 RMQ
@@ -156,7 +199,30 @@ deque:
 先淘汰队尾元素，然后新元素入队，最后淘汰队首不在窗口内的元素。
 
 ```cpp
---8<-- "oi-note/monotonic-queue.cpp"
+deque<ll> q;
+
+// 最小值
+for (ll i = 1; i <= n; i++) {
+    while (!q.empty() && a[q.back()] >= a[i]) q.pop_back();
+    q.push_back(i);
+    if (i >= k) {
+        while (!q.empty() && q.front() <= i - k) q.pop_front();
+        cout << a[q.front()] << ' ';
+    }
+}
+cout << endl;
+q.clear();
+
+// 最大值
+for (ll i = 1; i <= n; i++) {
+    while (!q.empty() && a[q.back()] <= a[i]) q.pop_back();
+    q.push_back(i);
+    if (i >= k) {
+        while (!q.empty() && q.front() <= i - k) q.pop_front();
+        cout << a[q.front()] << ' ';
+    }
+}
+cout << endl;
 ```
 
 ### 并查集
@@ -170,7 +236,28 @@ deque:
 `merge()` 注意先求 `fx` 和 `fy`，再把 `fx` 挂到 `fy` 的名下。
 
 ```cpp
---8<-- "oi-note/dsu.cpp"
+struct DSU {
+    ll n, tot;
+    vector<ll> fa;
+
+    DSU(ll param) {
+        n = tot = param;
+        fa.resize(n + 1);
+        for (ll i = 1; i <= n; i++) fa[i] = i;
+    }
+
+    ll getf(ll x) {
+        if (fa[x] == x) return x;
+        return fa[x] = getf(fa[x]);
+    }
+    
+    void merge(ll x, ll y) {
+        ll fx = getf(x), fy = getf(y);
+        if (fx == fy) return;
+        fa[fx] = fy;
+        tot--;
+    }
+};
 ```
 
 ### 树状数组
@@ -182,7 +269,29 @@ deque:
 `get()` 的循环条件是 `i > 0`，原因见上。
 
 ```cpp
---8<-- "oi-note/fenwick.cpp"
+ll lowbit(ll x) { return x & -x; }
+
+struct BIT {
+    ll n;
+    vector<ll> data;
+
+    BIT(ll param) {
+        n = param;
+        data.resize(n + 1, 0);
+    }
+
+    void add(ll i, ll x) {
+        for (; i <= n; i += lowbit(i)) data[i] += x;
+    }
+
+    ll get(ll i) {
+        ll sum = 0;
+        for (; i > 0; i -= lowbit(i)) sum += data[i];
+        return sum;
+    }
+
+    ll get(ll l, ll r) { return get(r) - get(l - 1); }
+};
 ```
 
 ### 离线二维数点 / 静态区间不超过 k 的个数
@@ -194,7 +303,53 @@ deque:
 加入数列中的某一项，就在该项的位置上加 1；统计已经加了多少个数，就是区间求和。使用树状数组。
 
 ```cpp
---8<-- "oi-note/offline-2d-count.cpp"
+// 数列中的项的值与下标, 按值排序
+struct A {
+    ll val, idx;
+    friend bool operator<(const A& a, const A& b) {
+        if (a.val == b.val) return a.idx < b.idx;
+        return a.val < b.val;
+    }
+} a[N];
+
+// 询问, 按 k 排序
+struct Q {
+    ll l, r, k, idx;
+    friend bool operator<(const Q& a, const Q& b) {
+        if (a.k == b.k) return a.idx < b.idx;
+        return a.k < b.k;
+    }
+} qr[N];
+
+ll ans[N];
+
+int main(void) {
+    ll n, m;
+    cin >> n >> m;
+
+    for (ll i = 1; i <= n; i++) {
+        cin >> a[i].val;
+        a[i].idx = i;
+    }
+    for (ll i = 1; i <= m; i++) {
+        cin >> qr[i].l >> qr[i].r >> qr[i].k;
+        qr[i].idx = i;
+    }
+    sort(a + 1, a + 1 + n);
+    sort(qr + 1, qr + 1 + m);
+
+    BIT tr(n);
+    for (ll i = 1, j = 1; i <= m; i++) {
+        while (j <= n && a[j].val <= qr[i].k) {
+            tr.add(a[j].idx, 1);
+            j++;
+        }
+        ans[qr[i].idx] = tr.get(qr[i].l, qr[i].r);
+    }
+
+    for (ll i = 1; i <= m; i++) cout << ans[i] << endl;
+    return 0;
+}
 ```
 
 ### 静态区间第 k 小
@@ -331,7 +486,32 @@ for (int k = 0; k <= K; k++)
 第一维大小应为 $\lfloor\log_2 n\rfloor+1$，下标范围是 $0\sim\lfloor\log_2 n\rfloor$。例如序列总长度 $n=10^5$，则第一维大小应为 $\bold{17}$，最大可访问下标是 `data[16][...]`，因为 $2^{16}=65536$ 大于序列总长度的一半，所以查询整个序列时，用两个长度为 $2^{16}$ 的区间即可覆盖整个序列。
 
 ```cpp
---8<-- "oi-note/st-table.cpp"
+constexpr ll N = 1e5 + 5;
+constexpr ll LOGN = 18;
+
+struct ST {
+    ll n;
+    ll st[LOGN][N], lg[N];
+
+    // 构建 ST 表
+    void build(ll* a, ll param) {
+        n = param;
+        lg[1] = 0;
+        for (ll i = 2; i <= n; i++) lg[i] = lg[i >> 1] + 1;
+        for (ll i = 1; i <= n; i++) st[0][i] = a[i];
+        for (ll k = 1; k <= lg[n]; k++) {
+            for (ll i = 1; i + (1 << k) - 1 <= n; i++) {
+                st[k][i] = max(st[k - 1][i], st[k - 1][i + (1 << (k - 1))]);
+            }
+        }
+    }
+
+    // 查询区间 [l, r] 的最大值
+    ll query(ll l, ll r) {
+        ll k = lg[r - l + 1];
+        return max(st[k][l], st[k][r - (1 << k) + 1]);
+    }
+};
 ```
 
 ### Trie / 字典树 / 前缀树
@@ -341,26 +521,74 @@ for (int k = 0; k <= K; k++)
 此处的实现为 **第二种**。
 
 ```cpp
---8<-- "oi-note/trie.cpp"
+struct Trie {
+    ll val = 0;
+    unordered_map<char, Trie*> child;
+
+    ~Trie() {
+        for (auto c : child) delete c.second;
+    }
+};
+
+void insert(Trie* root, string s) {
+    Trie* cur = root;
+    for (char c : s) {
+        if (!cur->child.count(c)) cur->child[c] = new Trie;
+        cur = cur->child[c];
+        cur->val++;  // 途中所有节点 val++
+    }
+}
+
+ll query(Trie* root, string s) {
+    Trie* cur = root;
+    for (char c : s) {
+        if (!cur->child.count(c)) return 0;
+        cur = cur->child[c];
+    }
+    return cur->val;
+}
 ```
 
 ## 排序
 
 ### 归并排序
 
-`begin >= end` 表示空区间（无效区间）。
+`begin > end` 表示空区间（无效区间）。`begin == end` 时无需排序。
 
 注意 while 的条件是 `&&`。
 
 空间复杂度 $O(n)$。
 
 ```cpp
---8<-- "oi-note/merge-sort.cpp"
+void merge_sort(ll* a, ll begin, ll end) {
+    if (begin >= end) return;
+
+    ll mid = begin + (end - begin) / 2;
+
+    merge_sort(a, begin, mid);
+    merge_sort(a, mid + 1, end);
+
+    ll i = begin;
+    ll left = begin, right = mid + 1;
+
+    while (left <= mid && right <= end) {
+        if (a[left] <= a[right]) {
+            helper[i++] = a[left++];
+        } else {
+            helper[i++] = a[right++];
+        }
+    }
+
+    while (left <= mid) helper[i++] = a[left++];
+    while (right <= end) helper[i++] = a[right++];
+
+    memcpy(a + begin, helper + begin, sizeof(ll) * (end - begin + 1));
+}
 ```
 
 ### 快速排序
 
-`begin >= end` 表示空区间（无效区间）。
+`begin > end` 表示空区间（无效区间）。`begin == end` 时无需排序。
 
 随机选择基准元素 `pivot`，通过一次遍历将原数组分为三个区：**小于** `pivot` 的，**等于** `pivot` 的，**大于** `pivot` 的，然后在小于和大于的区间内递归执行。
 
@@ -371,7 +599,26 @@ for (int k = 0; k <= K; k++)
 空间复杂度 $O(1)$。
 
 ```cpp
---8<-- "oi-note/quick-sort.cpp"
+void quick_sort(ll* a, ll begin, ll end) {
+    if (begin >= end) return;
+
+    ll pivot = a[range_rand(begin, end)];
+    ll p1 = begin - 1, p2 = begin - 1;
+
+    for (ll i = begin; i <= end; i++) {
+        if (a[i] < pivot) {
+            swap(a + i, a + p2 + 1);
+            swap(a + p2 + 1, a + p1 + 1);
+            p1++, p2++;
+        } else if (a[i] == pivot) {
+            swap(a + i, a + p2 + 1);
+            p2++;
+        }
+    }
+
+    quick_sort(a, begin, p1);
+    quick_sort(a, p2 + 1, end);
+}
 ```
 
 ### 基数排序
@@ -389,7 +636,27 @@ for (int k = 0; k <= K; k++)
 空间复杂度 $O(n+V)$，$V$ 为 16 位的值域大小。
 
 ```cpp
---8<-- "oi-note/radix-sort.cpp"
+void radix_sort(ll* a, ll begin, ll end) {
+    for (ll i = begin; i <= end; i++) cnt[a[i] & 0xffffll]++;
+    for (ll i = 1; i <= 0xffffll; i++) cnt[i] += cnt[i - 1];
+
+    // 低 16 位排序的结果写入 b 数组
+    for (ll i = end; i >= begin; i--) {
+        cnt[a[i] & 0xffffll]--;
+        b[begin + cnt[a[i] & 0xffffll]] = a[i];
+    }
+
+    memset(cnt, 0, sizeof(cnt));
+
+    for (ll i = begin; i <= end; i++) cnt[b[i] >> 16 & 0xffffll]++;
+    for (ll i = 1; i <= 0xffffll; i++) cnt[i] += cnt[i - 1];
+
+    // b 数组按高 16 位排序后再写入原数组
+    for (ll i = end; i >= begin; i--) {
+        cnt[b[i] >> 16 & 0xffffll]--;
+        a[begin + cnt[b[i] >> 16 & 0xffffll]] = b[i];
+    }
+}
 ```
 
 ### 滚动锦标赛排序
@@ -397,7 +664,39 @@ for (int k = 0; k <= K; k++)
 仅供娱乐。
 
 ```cpp
---8<-- "oi-note/rolling-tournament-sort.cpp"
+int winner(int a, int b, vector<int>& nums) {
+    if (a == -1) return b;
+    if (b == -1) return a;
+    if (nums[a] < nums[b]) return a;
+    return b;
+}
+
+void sort(vector<int>& nums) {
+    vector<int> tree, ans;
+    tree.reserve(nums.size() * 2 - 1);
+    ans.reserve(nums.size());
+
+    for (size_t i = 0; i < nums.size(); i++) {
+        tree.push_back(i);
+    }
+
+    for (size_t i = 0; i < tree.size() - 1; i += 2) {
+        tree.push_back(winner(tree[i], tree[i + 1], nums));
+    }
+
+    for (size_t i = 0; i < nums.size(); i++) {
+        size_t root = tree.back();
+        ans.push_back(nums[root]);
+        tree[root] = -1;
+        while (root < tree.size() - 1) {
+            size_t parent = root / 2 + nums.size();
+            tree[parent] = winner(tree[root], tree[root ^ 1], nums);
+            root = parent;
+        }
+    }
+
+    nums.assign(ans.begin(), ans.end());
+}
 ```
 
 ## 数学
@@ -432,7 +731,14 @@ $\varphi(n)$ 表示 $[1,n]$ 的正整数中与 $n$ 互质的个数。特别地�
 - 当 $\gcd(a,m)\ne 1$ 且 $b\ge \varphi$ 时，有 $a^b\equiv a^{\varphi+(b\bmod \varphi)}\pmod m$
 
 ```cpp
---8<-- "oi-note/qpow.cpp"
+ll qpow(ll a, ll b, ll p) {
+    ll r = 1;
+    for (; b; b >>= 1) {
+        if (b & 1) r = r * a % p;
+        a = a * a % p;
+    }
+    return r;
+}
 ```
 
 ### 取模和逆元
@@ -540,13 +846,80 @@ ll lucas(ll n, ll m) {
 ### Miller-Rabin 素性测试
 
 ```cpp
---8<-- "oi-note/miller-rabin.cpp"
+bool is_prime(ll n) {
+    if (n == 0 || n == 1) return false;
+    if (n == 2 || n == 3) return true;
+    if (n % 2 == 0) return false;  // 除了 2 的偶数
+
+    ll u = n - 1, t = 0;
+    while (n % 2 == 0) n >>= 1, t++;
+
+    ll primes[] = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37};  // 前 12 个素数
+
+    for (ll prime : primes) {
+        ll v = qpow(prime, u, n);
+        if (v == 0 || v == 1 || v == n - 1) continue;
+        for (ll i = 1; i <= t; i++) {
+            v = v * v % n;
+            if (v == 1) return false;
+            if (v == n - 1 && i < t) {
+                v = 1;
+                break;
+            }
+        }
+        if (v != 1) return false;
+    }
+
+    return true;
+}
 ```
 
 ### 矩阵
 
 ```cpp
---8<-- "oi-note/matrix.cpp"
+struct Mat {
+    ll row, col, data[105][105];  // row 行 col 列
+    Mat(ll param1, ll param2) {
+        row = param1, col = param2;
+        memset(data, sizeof(data));
+    }
+    ll* operator[](ll i) { return data[i]; }
+};
+
+Mat operator+(Mat a, Mat b) {
+    for (ll i = 1; i <= a.row; i++) {
+        for (ll j = 1; j <= a.col; j++) a[i][j] += b[i][j];
+    }
+    return a;
+}
+
+Mat operator*(Mat a, Mat b) {
+    Mat c(a.row, b.col);
+    for (ll i = 1; i <= a.row; i++) {
+        for (ll j = 1; j <= b.col; j++) {
+            c[i][j] = 0;
+            for (ll k = 1; k <= a.col; k++) c[i][j] += a[i][k] * b[k][j];
+        }
+    }
+    return c;
+}
+
+Mat qpow(Mat a, ll b) {
+    Mat c(a.row, a.col);
+    for (ll i = 1; i <= a.row; i++) c[i][i] = 1;
+    for (; b; b >>= 1) {
+        if (b & 1) c = c * a;
+        a = a * a;
+    }
+    return c;
+}
+
+void print(Mat a) {
+    for (ll i = 1; i <= a.row; i++) {
+        for (ll j = 1; j <= a.col; j++) cout << a[i][j] << ' ';
+        cout << endl;
+    }
+}
 ```
 
 ### 快速斐波那契
@@ -554,7 +927,19 @@ ll lucas(ll n, ll m) {
 $O(\log_2 n)$，常数略小于矩阵乘法。
 
 ```cpp
---8<-- "oi-note/fast-fibonacci.cpp"
+unordered_map<ll, ll> ff;
+ll f(ll x) {
+    if (x == 1 || x == 2) return 1;
+    if (ff[x]) return ff[x];
+    ll t = x >> 1, a, b;
+    if (x & 1) {
+        a = f(t), b = f(t + 1);
+        return ff[x] = a * a + b * b;
+    } else {
+        a = f(t), b = f(t - 1);
+        return ff[x] = ((b << 1) + a) * a;
+    }
+}
 ```
 
 ### 空间解析几何
@@ -623,7 +1008,29 @@ Point intersect(Point p, Point d, double A, double B, double C, double D) {
 - 第二组：Base $139$，Mod $10^9+9$
 
 ```cpp
---8<-- "oi-note/string-hash.cpp"
+struct Hash {
+    ll base, mod, p[N], hs[N];
+
+    Hash(ll b, ll n, ll m) {
+        base = b, mod = m, p[0] = 1;
+        for (ll i = 1; i <= n; i++) {
+            p[i] = p[i - 1] * base % mod;
+        }
+    }
+
+    void make(string s) {
+        ll n = s.size();
+        s = '0' + s, hs[0] = 0;
+        for (ll i = 1; i <= n; i++) {
+            hs[i] = (hs[i - 1] * base % mod + s[i]) % mod;
+        }
+    }
+
+    ll get(ll l, ll r) {
+        ll len = r - l + 1;
+        return (hs[r] + mod - hs[l - 1] * p[len] % mod) % mod;
+    }
+} hs1(137, 1e6, 1e9 + 7), hs2(139, 1e6, 1e9 + 9);
 ```
 
 ## 图论
@@ -635,7 +1042,36 @@ Point intersect(Point p, Point d, double A, double B, double C, double D) {
 注意连边时要判断两个节点是否在同一个集合中。
 
 ```cpp
---8<-- "oi-note/mst-kruskal.cpp"
+// 连接 x 和 y 的边, 按照边权 z 排序
+struct A {
+    ll x, y, z;
+    friend bool operator<(const A& a, const A& b) { return a.z < b.z; }
+} a[N];
+
+int main(void) {
+    cin >> n >> m;
+    for (ll i = 1; i <= m; i++) {
+        cin >> a[i].x >> a[i].y >> a[i].z;
+    }
+    sort(a + 1, a + 1 + m);
+
+    DSU dsu(n);
+    ll ans = 0;  // 最小生成树的边权和
+    for (ll i = 1; i <= m; i++) {
+        if (dsu.tot == 1) break;  // 已经全连通
+        if (dsu.getf(a[i].x) != dsu.getf(a[i].y)) {
+            dsu.merge(a[i].x, a[i].y);
+            ans += a[i].z;
+        }
+    }
+
+    if (dsu.tot == 1) {
+        cout << ans << endl;
+    } else {
+        cout << "NO\n";  // 所有边都连上仍然不连通
+    }
+    return 0;
+}
 ```
 
 ### 单源最短路径 / Dijkstra
@@ -643,7 +1079,77 @@ Point intersect(Point p, Point d, double A, double B, double C, double D) {
 使用 priority_queue，其中 `top` 为最小距离。
 
 ```cpp
---8<-- "oi-note/dijkstra.cpp"
+#include <bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+
+constexpr ll INF = 1e15;
+constexpr ll N = 1e5 + 5, M = 5e5 + 5;
+
+struct Edge {
+    ll t, val, nxt;
+} e[M];
+
+ll h[N], idx;
+void add_edge(ll f, ll t, ll v) {
+    idx++;
+    e[idx] = {t, v, h[f]};
+    h[f] = idx;
+}
+
+struct node {
+    ll pos, dis;
+    node(ll p, ll d) { pos = p, dis = d; }
+    friend bool operator<(const node& a, const node& b) { return a.dis > b.dis; }
+};
+
+bitset<N> vis;
+ll n, m, s, dis[N];
+
+void dij(ll start) {
+    vis.reset();
+    for (ll i = 1; i <= n; i++) dis[i] = INF;
+    dis[start] = 0;
+
+    priority_queue<node> q;
+    q.push(node(start, 0));
+
+    while (!q.empty()) {
+        node t = q.top();
+        q.pop();
+
+        if (vis[t.pos]) continue;
+        vis[t.pos] = 1;
+
+        for (ll i = h[t.pos]; i; i = e[i].nxt) {
+            ll v = e[i].t;
+            if (dis[v] > dis[t.pos] + e[i].val) {
+                dis[v] = dis[t.pos] + e[i].val;
+                q.push(node(v, dis[v]));
+            }
+        }
+    }
+}
+
+int main(void) {
+    cin >> n >> m >> s;
+    while (m--) {
+        ll u, v, w;
+        cin >> u >> v >> w;
+        add_edge(u, v, w);
+    }
+
+    dij(s);
+
+    for (ll i = 1; i <= n; i++) {
+        if (dis[i] == INF)
+            cout << "INF ";
+        else
+            cout << dis[i] << ' ';
+    }
+    cout << endl;
+    return 0;
+}
 ```
 
 ### 拓扑排序 / 先后顺序约束
@@ -657,13 +1163,96 @@ $x \rightarrow y$ 表示 $x$ **先于** $y$ 被输出。
 当队列不为空则循环：输出队首元素，删除队首元素，遍历队首元素能走到的节点并入度 −1（删除队首元素的所有连边），如果入度为 0 就入队。
 
 ```cpp
---8<-- "oi-note/topological-sort.cpp"
+queue<ll> q;
+
+for (ll i = 1; i <= n; i++) {
+    ll x, y;
+    cin >> x >> y;
+    in[y]++;
+}
+
+for (ll i = 1; i <= n; i++) {
+    if (in[i] == 0) q.push(i);
+}
+
+while (!q.empty()) {
+    ll x = q.front();
+    q.pop();
+    cout << x << ' ';
+    for (ll i : g[x]) {
+        in[i]--;
+        if (in[i] == 0) q.push(i);
+    }
+}
 ```
 
 ### 最近公共祖先 / LCA
 
 ```cpp
---8<-- "oi-note/lca.cpp"
+constexpr ll N = 5e5 + 5;
+
+struct Edge {
+    ll f, t, nxt;
+} edge[N * 2];
+
+ll cnt, head[N];
+void add_edge(ll f, ll t) {
+    cnt++;
+    edge[cnt] = {f, t, head[f]};
+    head[f] = cnt;
+}
+
+ll fa[N];
+ll getf(ll x) {
+    if (x == fa[x]) return x;
+    return fa[x] = getf(fa[x]);
+}
+
+struct query {
+    ll node, id;
+    query(ll n, ll i) { node = n, id = i; }
+};
+
+ll n, m, s, ans[N];
+vector<query> q[N];
+
+bool vis[N];
+void tarjan(ll u) {
+    vis[u] = true;
+    for (ll i = head[u]; i; i = edge[i].nxt) {
+        ll v = edge[i].t;
+        if (!vis[v]) {
+            tarjan(v);
+            fa[v] = u;
+        }
+    }
+    for (auto i : q[u]) {
+        ll node = i.node, id = i.id;
+        if (vis[node]) ans[id] = getf(node);
+    }
+}
+
+int main(void) {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin >> n >> m >> s;
+    for (ll i = 1; i <= n; i++) fa[i] = i;
+    for (ll i = 1; i < n; i++) {
+        ll x, y;
+        cin >> x >> y;
+        add_edge(x, y);
+        add_edge(y, x);
+    }
+    for (ll i = 1; i <= m; i++) {
+        ll a, b;
+        cin >> a >> b;
+        q[a].push_back(query(b, i));
+        q[b].push_back(query(a, i));
+    }
+    tarjan(s);
+    for (ll i = 1; i <= m; i++) cout << ans[i] << endl;
+    return 0;
+}
 ```
 
 ### 欧拉路径
@@ -682,19 +1271,120 @@ $x \rightarrow y$ 表示 $x$ **先于** $y$ 被输出。
 有向图是半欧拉图当且仅当：非零度顶点是弱连通的；恰有一个顶点的出度与入度之差为 1；恰有一个顶点的入度与出度之差为 1；其他顶点的入度和出度相等。
 
 ```cpp
---8<-- "oi-note/euler-path.cpp"
+void dfs(ll u) {
+    for (ll& i = h[u]; i; i = e[i].nxt) {
+        if (e[i].v) {
+            e[i].v = 0;
+            dfs(e[i].t);
+        }
+        if (!i) break;
+    }
+    st[++tp] = u;
+}
 ```
 
 ### 判断二分图
 
 ```cpp
---8<-- "oi-note/bipartite-check.cpp"
+constexpr ll N = 1e5 + 5, M = 2e5 + 5;
+
+struct Edge {
+    ll v, nxt;
+} edge[M];
+
+ll cnt;
+void add(ll f, ll t) {
+    cnt++;
+    edge[cnt] = {t, head[f]};
+    head[f] = cnt;
+}
+
+ll color[N];
+bool dfs(ll u, ll c) {
+    color[u] = c;
+    for (ll i = head[u]; i; i = edge[i].nxt) {
+        ll v = edge[i].v;
+        if (!color[v]) {                     // 如果 color 为空 (没有染色)
+            if (dfs(v, 3 - c)) return true;  // 有奇环
+        } else {
+            if (color[v] == c) return true;  // 有奇环
+        }
+    }
+    return false;
+}
+
+int main(void) {
+    cin >> n >> m;
+    for (ll i = 1; i <= m; i++) {
+        ll a, b;
+        cin >> a >> b;
+        add(a, b);
+        add(b, a);
+    }
+    bool flag = false;
+    for (ll i = 1; i <= n; i++) {
+        if (!color[i]) {
+            if (dfs(u, 1)) {
+                flag = true;
+                break;
+            }
+        }
+    }
+    if (flag)
+        cout << "NO";
+    else
+        cout << "YES";
+    return 0;
+}
 ```
 
 ### 二分图最大匹配
 
 ```cpp
---8<-- "oi-note/bipartite-matching.cpp"
+constexpr ll N = 505, M = 50005;
+
+ll n, m, e, ans;
+ll head[N], cnt, match[N];
+
+bool vis[N];
+
+struct Edge {
+    ll v, nxt;
+} edge[M];
+
+void add(ll f, ll t) {
+    cnt++;
+    edge[cnt] = {t, head[f]};
+    head[f] = cnt;
+}
+
+bool dfs(ll u) {
+    for (ll i = head[u]; i; i = edge[i].nxt) {
+        ll v = edge[i].v;
+        if (vis[v]) continue;
+        vis[v] = 1;
+        if (!match[v] || dfs(match[v])) {
+            match[v] = u;
+            return true;
+        }
+    }
+    return false;
+}
+
+int main(void) {
+    cin >> n >> m >> e;
+    for (ll i = 1; i <= e; i++) {
+        ll u, v;
+        cin >> u >> v;
+        add(u, v);
+    }
+    for (ll i = 1; i <= n; i++) {
+        memset(vis, 0, sizeof(vis));
+        if (dfs(i)) ans++;
+    }
+    cout << ans;
+    return 0;
+}
 ```
 
 ## 其他
@@ -702,17 +1392,228 @@ $x \rightarrow y$ 表示 $x$ **先于** $y$ 被输出。
 ### 快速读入
 
 ```cpp
---8<-- "oi-note/fast-read-1.cpp"
+ll read(void) {
+    ll n = 0;
+    bool f = 1;
+    char c = getchar();
+    while (!isdigit(c)) {
+        c == '-' && (f = 0);
+        c = getchar();
+    }
+    while (isdigit(c)) {
+        n = (n << 1) + (n << 3) + (c ^ 48);
+        c = getchar();
+    }
+    return f ? n : ~n + 1;
+}
 ```
 
 ```cpp
---8<-- "oi-note/fast-read-2.cpp"
+ll read(void) {
+    ll n = 0;
+    bool f = 1;
+    char c = getchar();
+    for (; !isdigit(c); c = getchar()) c == '-' && (f = 0);
+    for (; isdigit(c); c = getchar()) n = (n << 1) + (n << 3) + (c ^ 48);
+    return f ? n : ~n + 1;
+}
+```
+
+```cpp
+#include <ctype.h>
+#include <stdio.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+typedef long long ll;
+
+bool _f;
+char* _c;
+struct stat _s;
+void read(ll* v) {
+    *v = 0, _f = 0;
+    while (!isdigit(*_c)) *_c++ == '-' && (_f = 1);
+    while (isdigit(*_c)) *v = (*v << 1) + (*v << 3) + (*_c++ ^ 48);
+    _f && (*v = ~*v + 1);
+}
+
+ll n, A, B;
+
+main() {
+    fstat(0, &_s);
+    _c = (char*)mmap(0, _s.st_size, 1, 2, 0, 0);
+
+    read(&A);
+    read(&B);
+    printf("%lld", A + B);
+}
 ```
 
 ### 高精度整数
 
 ```cpp
---8<-- "oi-note/bigint.cpp"
+constexpr ll MAXW = 8;
+constexpr ll E8 = 1e8;
+
+struct bigi {
+    ll sign = 1;  // 符号位, 1 表示非负, -1 表示负
+    ll size = 1, data[10005];
+
+    // 访问数据
+    ll& operator[](size_t i) {
+        return data[i];
+    }
+    const ll& operator[](size_t i) const {
+        return data[i];
+    }
+
+    // 构造函数
+    bigi(void) {
+        sign = 1, size = 1;
+        memset(data, 0, sizeof(data));
+    }
+    bigi(ll x) {
+        sign = 1;
+        if (x < 0) sign = -1, x = -x;
+        memset(data, 0, sizeof(data));
+        size = 0;
+        while (x > 0) {
+            size++;
+            data[size] = x % E8;
+            x /= E8;
+        }
+        if (size == 0) size = 1;
+    }
+    bigi(string s) {
+        sign = 1;
+        if (!s.empty() && s.front() == '-') sign = -1, s = s.substr(1);
+        while (!s.empty() && s.front() == '0') s = s.substr(1);  // 跳过前导零
+        reverse(s.begin(), s.end());
+        size = 1;
+        memset(data, 0, sizeof(data));
+        for (size_t i = 0, p10 = 1; i < s.size(); i++) {
+            if (i > 0 && i % 8 == 0) size++, p10 = 1;
+            data[size] += p10 * (s[i] - '0');
+            p10 *= 10;
+        }
+    }
+
+    // 转为字符串
+    string str(void) const {
+        ostringstream oss;
+        if (sign < 0) oss << '-';
+        oss << data[size] << setfill('0');
+        for (ll i = size - 1; i > 0; i--) oss << setw(MAXW) << data[i];
+        return oss.str();
+    }
+
+    // 重载运算符
+    friend bool operator>(const bigi& a, const bigi& b) {
+        if (a.sign != b.sign) return a.sign > b.sign;  // 不同号
+        if (a.size != b.size) {                        // 同号, 不同位数
+            if (a.sign > 0) return a.size > b.size;    // 都是正数
+            return a.size < b.size;                    // 都是负数
+        }
+        for (ll i = a.size; i > 0; i--) {  // 同号, 同位数
+            if (a[i] != b[i]) {            // 一旦有不同的位, 就结束比较
+                if (a.sign > 0) return a[i] > b[i];  // 都是正数
+                return a[i] < b[i];                  // 都是负数
+            }
+        }
+        return false;  // 二者完全相同
+    }
+    friend bool operator<(const bigi& a, const bigi& b) {
+        return b > a;
+    }
+    friend bool operator>=(const bigi& a, const bigi& b) {
+        return !(a < b);
+    }
+    friend bool operator<=(const bigi& a, const bigi& b) {
+        return !(a > b);
+    }
+    friend bool operator==(const bigi& a, const bigi& b) {
+        if (a.sign != b.sign || a.size != b.size) return false;
+        for (ll i = 1; i <= a.size; i++) {  // 同号且相同位数才进行比较
+            if (a[i] != b[i]) return false;
+        }
+        return true;
+    }
+    friend bool operator!=(const bigi& a, const bigi& b) {
+        return !(a == b);
+    }
+    friend bigi operator-(const bigi& a) {
+        if (a.size == 1 && a[1] == 0) return a;  // a == 0
+        bigi na = a;
+        na.sign *= -1;
+        return na;
+    }
+    friend bigi operator+(const bigi& a, const bigi& b) {
+        if (a.sign > 0 && b.sign < 0) return a - (-b);        // a 正, b 负
+        if (a.sign < 0 && b.sign > 0) return b - (-a);        // a 负, b 正
+        if (a.sign < 0 && b.sign < 0) return -((-a) + (-b));  // 同负
+        bigi c;                                               // 同正
+        if (a < b) return b + a;                              // 保证 a >= b
+        c.size = a.size;
+        for (ll i = 1; i <= c.size; i++) c[i] = a[i] + b[i];
+        for (ll i = 1; i <= c.size; i++) {
+            if (c[i] >= E8) {
+                if (i == c.size) c.size++;
+                c[i + 1]++;
+                c[i] -= E8;
+            }
+        }
+        while (c.size > 1 && c[c.size] == 0) c.size--;
+        return c;
+    }
+    friend bigi operator-(const bigi& a, const bigi& b) {
+        if (a.sign > 0 && b.sign < 0) return a + (-b);     // a 正, b 负
+        if (a.sign < 0 && b.sign > 0) return -((-a) + b);  // a 负, b 正
+        if (a.sign < 0 && b.sign < 0) return (-b) - (-a);  // 同负
+        bigi c;                                            // 同正
+        if (a < b) return -(b - a);                        // 保证 a >= b
+        c.size = a.size;
+        for (ll i = 1; i <= c.size; i++) c[i] = a[i] - b[i];
+        for (ll i = 1; i <= c.size; i++) {
+            if (c[i] < 0) {
+                c[i + 1]--;
+                c[i] += E8;
+            }
+        }
+        while (c.size > 1 && c[c.size] == 0) c.size--;
+        return c;
+    }
+    friend bigi operator*(const bigi& a, const bigi& b) {
+        if (a.sign > 0 && b.sign < 0) return -(a * (-b));  // a 正, b 负
+        if (a.sign < 0 && b.sign > 0) return -((-a) * b);  // a 负, b 正
+        if (a.sign < 0 && b.sign < 0) return (-a) * (-b);  // 同负
+        bigi c;                                            // 同正
+        if (a < b) return b * a;                           // 保证 a >= b
+        c.size = a.size + b.size;
+        for (ll i = 1; i <= b.size; i++) {
+            for (ll j = 1; j <= a.size; j++) {
+                c[i + j - 1] += b[i] * a[j];
+            }
+        }
+        for (ll i = 1; i <= c.size; i++) {
+            if (c[i] >= E8) {
+                if (i == c.size) c.size++;
+                c[i + 1] += c[i] / E8;
+                c[i] %= E8;
+            }
+        }
+        while (c.size > 1 && c[c.size] == 0) c.size--;
+        return c;
+    }
+    friend bigi qpow(bigi a, ll b) {
+        bigi r = 1;
+        for (; b; b >>= 1) {
+            if (b & 1) r = r * a;
+            a = a * a;
+        }
+        return r;
+    }
+};
 ```
 
 ### 生成随机数
@@ -720,7 +1621,13 @@ $x \rightarrow y$ 表示 $x$ **先于** $y$ 被输出。
 生成 $[n,m]$ 内的随机整数。
 
 ```cpp
---8<-- "oi-note/random.cpp"
+random_device rd;
+mt19937 gen(rd());
+
+ll range_random(ll n, ll m) {  // 闭区间 [n, m]
+    uniform_int_distribution<ll> dist(n, m);
+    return dist(gen);
+}
 ```
 
 ## 附录
