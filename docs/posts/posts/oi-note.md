@@ -250,7 +250,7 @@ struct DSU {
         if (fa[x] == x) return x;
         return fa[x] = getf(fa[x]);
     }
-    
+
     void merge(ll x, ll y) {
         ll fx = getf(x), fy = getf(y);
         if (fx == fy) return;
@@ -582,6 +582,36 @@ void merge_sort(ll* a, ll begin, ll end) {
     while (left <= mid) helper[i++] = a[left++];
     while (right <= end) helper[i++] = a[right++];
 
+    memcpy(a + begin, helper + begin, sizeof(ll) * (end - begin + 1));
+}
+```
+
+### 归并排序求逆序对
+
+```cpp
+void merge_sort(ll* a, ll begin, ll end) {
+    if (begin >= end) return;
+ 
+    ll mid = begin + (end - begin) / 2;
+ 
+    merge_sort(a, begin, mid);
+    merge_sort(a, mid + 1, end);
+ 
+    ll i = begin;
+    ll left = begin, right = mid + 1;
+
+    while (left <= mid && right <= end) {
+        if (a[left] <= a[right]) {
+            helper[i++] = a[left++];
+        } else {
+            ans += mid - left + 1;  // 左半段剩余元素都与 a[right] 构成逆序对
+            helper[i++] = a[right++];
+        }
+    }
+
+    while (left <= mid) helper[i++] = a[left++];  // 不再计数
+    while (right <= end) helper[i++] = a[right++];
+ 
     memcpy(a + begin, helper + begin, sizeof(ll) * (end - begin + 1));
 }
 ```
@@ -1419,37 +1449,6 @@ ll read(void) {
 }
 ```
 
-```cpp
-#include <ctype.h>
-#include <stdio.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#include <unistd.h>
-
-typedef long long ll;
-
-bool _f;
-char* _c;
-struct stat _s;
-void read(ll* v) {
-    *v = 0, _f = 0;
-    while (!isdigit(*_c)) *_c++ == '-' && (_f = 1);
-    while (isdigit(*_c)) *v = (*v << 1) + (*v << 3) + (*_c++ ^ 48);
-    _f && (*v = ~*v + 1);
-}
-
-ll n, A, B;
-
-main() {
-    fstat(0, &_s);
-    _c = (char*)mmap(0, _s.st_size, 1, 2, 0, 0);
-
-    read(&A);
-    read(&B);
-    printf("%lld", A + B);
-}
-```
-
 ### 高精度整数
 
 ```cpp
@@ -1697,10 +1696,14 @@ g++ -std=c++14 -O2 -Wall -Wextra -Wpedantic -Wshadow -Werror -fno-ms-extensions
 ```
 { BasedOnStyle: Google,
 IndentWidth: 4,
+AllowShortBlocksOnASingleLine: Empty,
+AllowShortFunctionsOnASingleLine: Empty,
 ColumnLimit: 120 }
 ```
 
-- `AlignConsecutiveMacros: AcrossEmptyLinesAndComments`：对齐宏定义
+- `AllowShortBlocksOnASingleLine: Empty`：仅允许空代码块合并为单行
+- `AllowShortFunctionsOnASingleLine: Empty`：仅允许空函数合并为单行
+- `AlignConsecutiveMacros: AcrossEmptyLinesAndComments`：宏定义对齐
 
 ### AStyle 格式化选项
 
@@ -1709,7 +1712,7 @@ ColumnLimit: 120 }
 - Tab 宽度：4
 
 自定义选项：
-  
+
 ```
 -p -H -U
 ```
