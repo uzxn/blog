@@ -14,7 +14,7 @@ tags:
 
 ## 基础算法
 
-### 二分
+### 整数域二分
 
 开区间二分写法：
 
@@ -34,7 +34,7 @@ vector 传参使用 `.begin()` 和 `.end()`。
 
 返回值是 **迭代器或地址**，减去 `.begin()` 或数组首地址才能得到下标。
 
-### 浮点数二分
+### 实数域二分
 
 使用常规的 `while (l + eps < r)` 可能会造成死循环，此时可采取如下的写法
 
@@ -735,9 +735,20 @@ void sort(vector<int>& nums) {
 
 $\gcd(a,b)\times\mathrm{lcm}(a,b)=ab$。
 
+C++17 标准库函数，自带取绝对值（返回值为非负整数）：
+
+```cpp
+#include <numeric>
+template<class M, class N>
+constexpr std::common_type_t<M, N> gcd(M m, N n);
+constexpr std::common_type_t<M, N> lcm(M m, N n);
+```
+
+手写版本，注意 `lcm()` 应先除后乘，防止溢出：
+
 ```cpp
 ll gcd(ll a, ll b) { return b == 0 ? a : gcd(b, a % b); }
-ll lcm(ll a, ll b) { return a * b / gcd(a, b); }
+ll lcm(ll a, ll b) { return a / gcd(a, b) * b; }
 ```
 
 对于多个数：$\gcd(a,b,c)=\gcd(\gcd(a,b),c)$，$\mathrm{lcm}(a,b,c)=\mathrm{lcm}(\mathrm{lcm}(a,b),c)$。
@@ -762,7 +773,7 @@ $\varphi(n)$ 表示 $[1,n]$ 的正整数中与 $n$ 互质的个数。特别地�
 
 ```cpp
 ll qpow(ll a, ll b, ll p) {
-    ll r = 1;
+    ll r = 1 % p;  // p == 1 时为 0
     for (; b; b >>= 1) {
         if (b & 1) r = r * a % p;
         a = a * a % p;
@@ -794,17 +805,61 @@ ll qpow(ll a, ll b, ll p) {
 
 用前缀积求任意 $n$ 个正整数的逆元：设 $T_i$ 为前缀积，从后往前，$T_i^{-1}=a_{i+1}T_{i+1}^{-1}$，则 $a_i^{-1}=T_{i-1}T_i^{-1}$。
 
+### 因数枚举
+
+枚举因数 $d$，遍历 $d$ 的倍数 $x$。
+
+时间复杂度为调和级数 $O(\frac{N}{1}+\frac{N}{2}+\frac{N}{3}+...+\frac{N}{N}) \approx O(N\log N)$。
+
+```cpp
+for (ll d = 1; d <= N; d++) {
+    for (ll x = d; x <= N; x += d) {
+        res[x].push_back(d);
+    }
+}
+```
+
+### 素因数分解与欧拉函数
+
+```cpp
+vector<ll> breakdown(ll n) {
+    vector<ll> res;
+    for (ll i = 2; i * i <= n; i++) {
+        if (n % i == 0) {
+            while (n % i == 0) n /= i;
+            res.push_back(i);
+        }
+    }
+    if (n != 1) res.push_back(n);
+    return res;
+}
+```
+
+根据素因数分解，欧拉函数 $\varphi(n) = n\times\frac{p_1-1}{p_1}\times\frac{p_2-1}{p_2}\times...\times\frac{p_k-1}{p_k}$，其中 $p_1,p_2,...,p_k$ 为 $n$ 分解出来的不同素因子。
+
+```cpp
+ll phi(ll n) {
+    ll ans = n;
+    for (ll i = 2; i * i <= n; i++) {
+        if (n % i == 0) {
+            ans = ans / i * (i - 1);
+            while (n % i == 0) n /= i;
+        }
+    }
+    if (n != 1) ans = ans / n * (n - 1);
+    return ans;
+}
+```
+
 ### 筛法
 
-素数筛，求最小素因子、欧拉函数和莫比乌斯函数。
+素数筛，可同时求最小素因子、欧拉函数和莫比乌斯函数。
 
 使用 `bitset` / `vector<bool>` 的埃氏筛比线性筛更快。
 
 `long long` 数组长度大于 $10^7$ 会炸空间。欧拉函数和莫比乌斯函数一般现用现求，不用全筛出来。
 
 $\varphi(x)$ 是积性函数：若 $\gcd(a,b)=1$，则 $\varphi(ab) = \varphi(a)\varphi(b)$。特别地，当 $k$ 为奇数时，$\varphi(2k)=\varphi(k)$。
-
-根据素因子分解，$\varphi(n) = n\times\frac{p_1-1}{p_1}\times\frac{p_2-1}{p_2}\times\cdots\times\frac{p_k-1}{p_k}$，其中 $p_1,p_2,\cdots,p_k$ 为 $n$ 分解出来的不同素因子。
 
 ```cpp
 struct Sieve {
@@ -907,49 +962,76 @@ bool is_prime(ll n) {
 ### 矩阵
 
 ```cpp
-struct Mat {
-    ll row, col, data[105][105];  // row 行 col 列
-    Mat(ll param1, ll param2) {
-        row = param1, col = param2;
-        memset(data, sizeof(data));
-    }
-    ll* operator[](ll i) { return data[i]; }
-};
+struct mat {
+    ll row = 0, col = 0, data[105][105]{};
 
-Mat operator+(Mat a, Mat b) {
-    for (ll i = 1; i <= a.row; i++) {
-        for (ll j = 1; j <= a.col; j++) a[i][j] += b[i][j];
+    // 数据访问
+    ll* operator[](ll i) {
+        return data[i];
     }
-    return a;
-}
+    const ll* operator[](ll i) const {
+        return data[i];
+    }
 
-Mat operator*(Mat a, Mat b) {
-    Mat c(a.row, b.col);
-    for (ll i = 1; i <= a.row; i++) {
-        for (ll j = 1; j <= b.col; j++) {
-            c[i][j] = 0;
-            for (ll k = 1; k <= a.col; k++) c[i][j] += a[i][k] * b[k][j];
+    // 构造函数
+    mat(void) {}
+    mat(ll param) : row(param), col(param) {}
+    mat(ll param1, ll param2) : row(param1), col(param2) {}
+
+    // 转为字符串
+    string str(void) const {
+        ostringstream oss;
+        for (ll i = 1; i <= row; i++) {
+            for (ll j = 1; j <= col; j++) {
+                oss << data[i][j];
+                if (j != col) oss << ' ';
+            }
+            if (i != row) oss << '\n';
         }
+        return oss.str();
     }
-    return c;
-}
 
-Mat qpow(Mat a, ll b) {
-    Mat c(a.row, a.col);
-    for (ll i = 1; i <= a.row; i++) c[i][i] = 1;
-    for (; b; b >>= 1) {
-        if (b & 1) c = c * a;
-        a = a * a;
+    // 返回一个 n * n 的单位矩阵 (主对角线全为 1)
+    static mat identity(ll n) {
+        mat a(n);
+        for (ll i = 1; i <= n; i++) a[i][i] = 1;
+        return a;
     }
-    return c;
-}
 
-void print(Mat a) {
-    for (ll i = 1; i <= a.row; i++) {
-        for (ll j = 1; j <= a.col; j++) cout << a[i][j] << ' ';
-        cout << endl;
+    // 运算
+    friend mat operator+(mat a, mat b) {
+        for (ll i = 1; i <= a.row; i++) {
+            for (ll j = 1; j <= a.col; j++) a[i][j] += b[i][j];
+        }
+        return a;
     }
-}
+    friend mat operator*(mat a, mat b) {
+        mat c(a.row, b.col);
+        for (ll i = 1; i <= a.row; i++) {
+            for (ll k = 1; k <= a.col; k++) {
+                if (a.data[i][k] == 0) continue;
+                for (ll j = 1; j <= b.col; j++)
+                    c.data[i][j] += a.data[i][k] * b.data[k][j];
+            }
+        }
+        return c;
+    }
+    static mat qpow(mat a, ll b) {
+        mat r = identity(a.row);
+        for (; b; b >>= 1) {
+            if (b & 1) r = r * a;
+            a = a * a;
+        }
+        return r;
+    }
+    mat transpose(void) {  // 转置
+        mat b(col, row);
+        for (ll i = 1; i <= row; i++) {
+            for (ll j = 1; j <= col; j++) b[j][i] = data[i][j];
+        }
+        return b;
+    }
+};
 ```
 
 ### 快速斐波那契
@@ -1459,7 +1541,7 @@ struct bigi {
     ll sign = 1;  // 符号位, 1 表示非负, -1 表示负
     ll size = 1, data[10005];
 
-    // 访问数据
+    // 数据访问
     ll& operator[](size_t i) {
         return data[i];
     }
@@ -1507,7 +1589,7 @@ struct bigi {
         return oss.str();
     }
 
-    // 重载运算符
+    // 运算
     friend bool operator>(const bigi& a, const bigi& b) {
         if (a.sign != b.sign) return a.sign > b.sign;  // 不同号
         if (a.size != b.size) {                        // 同号, 不同位数
@@ -1629,6 +1711,23 @@ ll range_random(ll n, ll m) {  // 闭区间 [n, m]
 }
 ```
 
+### 连续正整数前缀异或
+
+$O(1)$ 计算 $1 \oplus 2 \oplus 3 \oplus ... \oplus n$。
+
+可通过前缀和方法计算 $l \sim r$ 的连续正整数异或 $l \oplus ... \oplus r$。
+
+```cpp
+ll xor_n(ll n) {
+    switch (n % 4) {
+        case 0: return n;
+        case 1: return 1;
+        case 2: return n + 1;
+        case 3: return 0;
+    }
+}
+```
+
 ## 附录
 
 ### 取整函数
@@ -1648,7 +1747,6 @@ double round(double num);  // 四舍五入
 
 ```cpp
 #include <iomanip>
-
 double num = 3.141592653589793238462643383279;
 cout << fixed << setprecision(2) << num;  // 输出结果为 3.14
 ```
