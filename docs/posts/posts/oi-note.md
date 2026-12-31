@@ -1781,9 +1781,10 @@ unsigned char max =  255
 ### GCC 编译选项
 
 ```
-g++ -std=c++14 -O2 -Wall -Wextra -Wpedantic -Wshadow -Werror -fno-ms-extensions
+g++ -std=c++14 -O2 -pipe -Wall -Wextra -Wpedantic -Wshadow -Werror -fno-ms-extensions
 ```
 
+- `-pipe`：编译链接加速
 - `-Wshadow`：警告重名变量的作用域问题
 - `-Werror`：把所有的 Warning 视为 Error
 - `-fno-ms-extensions`：禁用微软 MSVC 扩展
